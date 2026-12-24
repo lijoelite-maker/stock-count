@@ -1,0 +1,3304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Elite Joanns Stock Count</title>
+  <meta name="description" content="Mobile-first textile purchase bill stock counting and Excel upload builder for Elite Joanns, Kattappana." />
+  <meta property="og:title" content="Elite Joanns Stock Count" />
+  <meta property="og:description" content="Mobile-first textile purchase bill stock counting and Excel upload builder for Elite Joanns, Kattappana." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#121212" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    :root {
+      --bg: #121212;
+      --card: #1c1c1c;
+      --card-2: #242424;
+      --border: #2f2f2f;
+      --text: #f2f2f2;
+      --muted: #9e9e9e;
+      --green: #5fd16a;
+      --green-bg: rgba(95, 209, 106, 0.14);
+      --red: #ff6b6b;
+      --red-bg: rgba(255, 107, 107, 0.14);
+      --yellow: #f5c542;
+      --yellow-bg: rgba(245, 197, 66, 0.14);
+      --radius: 12px;
+      --touch: 44px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Schibsted Grotesk", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.4;
+      min-height: 100%;
+    }
+
+    body {
+      padding-bottom: 84px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(18, 18, 18, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 56px;
+    }
+    .brand {
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .help-btn {
+      min-height: var(--touch);
+      min-width: 78px;
+      padding: 0 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .help-btn:active {
+      background: var(--card-2);
+    }
+
+    /* Packet tabs */
+    .tabbar-wrap {
+      position: sticky;
+      top: 57px;
+      z-index: 35;
+      background: rgba(18, 18, 18, 0.96);
+      border-bottom: 1px solid var(--border);
+    }
+    .tabbar {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tabbar::-webkit-scrollbar {
+      display: none;
+    }
+    .tab {
+      min-height: var(--touch);
+      min-width: var(--touch);
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: #f2f2f2;
+      color: #121212;
+    }
+    .tab.ok {
+      border-color: var(--green);
+    }
+    .tab.bad {
+      border-color: var(--red);
+    }
+    .tab.ok:not(.active) {
+      color: var(--green);
+    }
+    .tab.bad:not(.active) {
+      color: var(--red);
+    }
+
+    /* Sections / Cards */
+    .page {
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+    }
+    .card-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: -4px 0 10px 0;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      min-height: var(--touch);
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      line-height: 1.2;
+      user-select: none;
+    }
+    .btn:active {
+      transform: scale(0.99);
+      opacity: 0.92;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-primary {
+      background: var(--green);
+      border-color: var(--green);
+      color: #0b190d;
+      font-weight: 700;
+    }
+    .btn-yellow {
+      background: var(--yellow);
+      border-color: var(--yellow);
+      color: #171306;
+      font-weight: 700;
+    }
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-sm {
+      min-height: var(--touch);
+      padding: 0 12px;
+      width: auto;
+      font-size: 14px;
+    }
+
+    /* File input wrappers */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .upload-tile {
+      position: relative;
+      min-height: 54px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px 10px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .upload-tile:active {
+      background: #2e2e2e;
+    }
+    .upload-tile.full {
+      grid-column: 1 / -1;
+      border-color: #3f3f3f;
+    }
+    .upload-tile input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+    .hidden-input {
+      display: none;
+    }
+
+    /* Forms */
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 500;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: var(--touch);
+      padding: 8px 10px;
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, #9e9e9e 50%), linear-gradient(135deg, #9e9e9e 50%, transparent 50%);
+      background-position: calc(100% - 16px) 50%, calc(100% - 11px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      padding-right: 28px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: #6b6b6b;
+    }
+    input.input-error {
+      border-color: var(--red) !important;
+      background: rgba(255, 107, 107, 0.08);
+    }
+    input.code-old {
+      color: var(--yellow) !important;
+      border-color: rgba(245, 197, 66, 0.65);
+      font-weight: 700;
+    }
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Banners & badges */
+    .banner {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+    .banner.green {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .banner.red {
+      background: var(--red-bg);
+      border-color: var(--red);
+      color: var(--red);
+    }
+    .banner.yellow {
+      background: var(--yellow-bg);
+      border-color: var(--yellow);
+      color: var(--yellow);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+    .badge.red {
+      color: var(--red);
+      border-color: var(--red);
+      background: var(--red-bg);
+    }
+    .badge.green {
+      color: var(--green);
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+    .badge.yellow {
+      color: var(--yellow);
+      border-color: var(--yellow);
+      background: var(--yellow-bg);
+    }
+
+    /* Bill line card */
+    .line-card {
+      background: #161616;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .line-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .line-num-chip {
+      font-weight: 700;
+      font-size: 14px;
+      padding: 4px 10px;
+      background: var(--card-2);
+      border-radius: 7px;
+      border: 1px solid var(--border);
+    }
+    .icon-btn {
+      min-width: var(--touch);
+      min-height: var(--touch);
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .icon-btn:active {
+      background: #333;
+    }
+    .icon-btn.del {
+      color: var(--red);
+      border-color: rgba(255, 107, 107, 0.35);
+    }
+
+    /* 3 plain numbers strip under bill line (no labels, no %, no dashes) */
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      align-items: center;
+      padding-top: 4px;
+      border-top: 1px solid #242424;
+    }
+    .metric-input {
+      min-height: var(--touch);
+      text-align: center;
+      font-weight: 600;
+      background: #121212 !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-val {
+      min-height: var(--touch);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      background: #121212;
+      border-radius: 9px;
+      border: 1px solid #242424;
+    }
+    .metric-val.green { color: var(--green); }
+    .metric-val.red { color: var(--red); }
+    .metric-val.grey { color: var(--muted); }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stepper-btn {
+      min-width: var(--touch);
+      min-height: var(--touch);
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .stepper-btn:active {
+      background: #3a3a3a;
+    }
+    .stepper-input {
+      min-width: 52px;
+      width: 64px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 17px;
+      padding: 6px 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Colour card */
+    .colour-card {
+      background: #161616;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .colour-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .colour-idx {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .colour-code-input {
+      flex: 1;
+      min-width: 0;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    .colour-code-input::placeholder {
+      color: #cfcfcf;
+      opacity: 0.72;
+      font-weight: 600;
+    }
+    .colour-name-select {
+      color: var(--yellow) !important;
+      font-weight: 600;
+      border-color: rgba(245, 197, 66, 0.35);
+      background-color: #141414;
+    }
+    .colour-name-select option {
+      background: #1c1c1c;
+      color: #f2f2f2;
+    }
+    .kurti-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .size-cell {
+      background: #121212;
+      border: 1px solid #262626;
+      border-radius: 9px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .size-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+    .size-cell .stepper {
+      justify-content: space-between;
+      gap: 3px;
+    }
+    .size-cell .stepper-btn {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .size-cell .stepper-input {
+      flex: 1;
+      min-width: 36px;
+      width: auto;
+      font-size: 16px;
+    }
+
+    /* Packet meta */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .meta-box {
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 6px;
+      text-align: center;
+    }
+    .meta-box .k {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .meta-box .v {
+      font-size: 15px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Checkbox row */
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: var(--touch);
+      padding: 10px 12px;
+      background: #141414;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .check-row input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      min-height: 24px;
+      margin: 0;
+      flex-shrink: 0;
+      accent-color: var(--green);
+      cursor: pointer;
+    }
+    .check-row-text {
+      flex: 1;
+      font-size: 14px;
+    }
+
+    /* Total box */
+    .total-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--card);
+    }
+    .total-box.ok {
+      border-color: var(--green);
+      background: var(--green-bg);
+    }
+    .total-box.bad {
+      border-color: var(--red);
+      background: var(--red-bg);
+    }
+    .total-big {
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .total-status {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .total-box.ok .total-status,
+    .total-box.ok .total-big { color: var(--green); }
+    .total-box.bad .total-status,
+    .total-box.bad .total-big { color: var(--red); }
+
+    /* Excel table preview */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #141414;
+    }
+    table.xl-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    table.xl-table th,
+    table.xl-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid #242424;
+      text-align: left;
+    }
+    table.xl-table th {
+      background: #202020;
+      color: var(--muted);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    table.xl-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Checklist rows */
+    .chk-item {
+      display: flex;
+      gap: 10px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: #141414;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .chk-dot {
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .chk-item.ok { border-color: rgba(95, 209, 106, 0.45); }
+    .chk-item.ok .chk-dot { color: var(--green); }
+    .chk-item.bad { border-color: rgba(255, 107, 107, 0.55); }
+    .chk-item.bad .chk-dot { color: var(--red); }
+    .chk-item.warn { border-color: rgba(245, 197, 66, 0.5); }
+    .chk-item.warn .chk-dot { color: var(--yellow); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid #3a3a3a;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .modal-body {
+      font-size: 14px;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 120;
+      max-width: calc(100% - 24px);
+      width: max-content;
+      background: #2b2b2b;
+      color: var(--text);
+      border: 1px solid #4a4a4a;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .toast.green { border-color: var(--green); color: var(--green); background: #162417; }
+    .toast.red { border-color: var(--red); color: var(--red); background: #291616; }
+    .toast.yellow { border-color: var(--yellow); color: var(--yellow); background: #262112; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(242, 242, 242, 0.25);
+      border-top-color: var(--text);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .muted { color: var(--muted); }
+    .yellow-txt { color: var(--yellow); }
+    .green-txt { color: var(--green); }
+    .red-txt { color: var(--red); }
+    .small { font-size: 12px; }
+    .bold { font-weight: 700; }
+    .mt-4 { margin-top: 4px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-title">Elite Joanns Stock Count</div>
+        <div class="brand-sub">Kattappana</div>
+      </div>
+      <button type="button" class="help-btn" id="btnHelp">? Help</button>
+    </div>
+  </header>
+
+  <div class="tabbar-wrap hidden" id="tabbarWrap">
+    <nav class="tabbar" id="tabbar" aria-label="Bill and packet navigation"></nav>
+  </div>
+
+  <main class="app" id="app"></main>
+  <div id="modalRoot"></div>
+  <div id="toastRoot"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // OPTIONAL AI PLUG-IN
+      // Replace the value below with your deployed worker URL.
+      // ============================================================
+      const WORKER_URL = "https://ejsc-ai.lijoelite.workers.dev";
+
+      const STORAGE_STATE = "ejsc1";
+      const STORAGE_NEXT = "ejsc_next";
+      const STORAGE_CODE = "ejsc_code";
+      const ITEM_TYPES = ["Churidar", "Kurti", "Saree"];
+      const KURTI_SIZES = ["S", "M", "L", "XL", "XXL", "3XL", "4XL", "5XL"];
+      const SHOP_COLOURS = [
+        "Maroon",
+        "Bottle Green",
+        "Peach",
+        "Mustard",
+        "Teal Blue",
+        "Lavender",
+        "Onion Pink",
+        "Navy Blue",
+        "Wine",
+        "Rust",
+        "Sea Green"
+      ];
+
+      if (typeof pdfjsLib !== "undefined" && pdfjsLib.GlobalWorkerOptions) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+      }
+
+      // Runtime UI state (not persisted)
+      let busyMessage = "";
+      let billBanner = null; // { kind: 'red'|'yellow'|'green', text: '' }
+      let packetStatusMsg = null; // { kind, text }
+      let voiceInputText = "";
+      let hasInitialSave = false;
+      let resumeBannerDismissed = false;
+      let savedPageToResume = 0;
+      let toastTimer = null;
+
+      // App state (persisted to ejsc1)
+      let state = createDefaultState();
+
+      function createDefaultState() {
+        const savedNext = loadNextCode();
+        return {
+          page: "bill", // "bill" | number (line index) | "excel"
+          supplier: "",
+          billNo: "",
+          pfx: savedNext.pfx,
+          nextNo: savedNext.start,
+          lines: [],
+          gstChecked: {} // { [lineId]: true }
+        };
+      }
+
+      function loadNextCode() {
+        try {
+          const raw = localStorage.getItem(STORAGE_NEXT);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              const pfx = String(parsed.pfx || "CS").trim().toUpperCase() || "CS";
+              const start = parseInt(parsed.start, 10);
+              return { pfx: pfx, start: start > 0 ? start : 130 };
+            }
+          }
+        } catch (e) {}
+        return { pfx: "CS", start: 130 };
+      }
+
+      function saveNextCode(pfx, start) {
+        try {
+          localStorage.setItem(
+            STORAGE_NEXT,
+            JSON.stringify({
+              pfx: String(pfx || "CS").trim().toUpperCase() || "CS",
+              start: Math.max(1, parseInt(start, 10) || 130)
+            })
+          );
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadSavedState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_STATE);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return null;
+          if (!Array.isArray(parsed.lines)) parsed.lines = [];
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function makeId() {
+        return "id_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function esc(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function round1(n) {
+        return Math.round(n * 10) / 10;
+      }
+
+      function ceilTo10(val) {
+        if (!isFinite(val) || val <= 0) return 0;
+        return Math.ceil((val - 1e-9) / 10) * 10;
+      }
+
+      function autoMrpFromRate(rate) {
+        const r = Number(rate) || 0;
+        if (r <= 0) return 0;
+        return ceilTo10(r * 1.65);
+      }
+
+      function normalizeHsn(hsn) {
+        return String(hsn == null ? "" : hsn).replace(/\D/g, "").slice(0, 4);
+      }
+
+      function isHsn18(hsn, mrp) {
+        const h = normalizeHsn(hsn);
+        return h.startsWith("6") && Number(mrp) > 2499;
+      }
+
+      function isBillWarning18(hsn, mrp) {
+        const h = normalizeHsn(hsn);
+        return h.startsWith("6") && Number(mrp) > 2500;
+      }
+
+      function computeLineMetrics(line) {
+        const rate = Number(line.rate) || 0;
+        const mrp = Number(line.mrp) || 0;
+        if (mrp <= 0) {
+          return { markup: "", margin: "", marginPos: true, threePct: "" };
+        }
+        const threePct = String(Math.round(mrp * 0.03));
+        if (rate <= 0) {
+          return { markup: "", margin: "", marginPos: true, threePct: threePct };
+        }
+        const markup = String(round1(((mrp / rate) - 1) * 100));
+        const gst = isHsn18(line.hsn, mrp) ? 0.18 : 0.05;
+        const net = (mrp * 0.97) / (1 + gst);
+        const marginNum = net > 0 ? round1(((net - rate) / net) * 100) : 0;
+        return {
+          markup: markup,
+          margin: String(marginNum),
+          marginPos: marginNum > 0,
+          threePct: threePct
+        };
+      }
+
+      function detectType(rawType, rawItem, hsn) {
+        const txt = (String(rawType || "") + " " + String(rawItem || "")).toLowerCase();
+        if (/(saree|sari)/.test(txt)) return "Saree";
+        if (/(kurti|kurta|top|readymade|ready made|tunic)/.test(txt)) return "Kurti";
+        if (/(churidar|chudidar|dress|suit|salwar|shalwar|material)/.test(txt)) return "Churidar";
+        const h = normalizeHsn(hsn);
+        if (h.startsWith("61") || h.startsWith("62")) return "Kurti";
+        return "Churidar";
+      }
+
+      function makeColour(type) {
+        const sizes = {};
+        for (let i = 0; i < KURTI_SIZES.length; i++) sizes[KURTI_SIZES[i]] = 0;
+        return {
+          id: makeId(),
+          name: "",
+          oldCode: "",
+          qty: 0,
+          sizes: sizes
+        };
+      }
+
+      function defaultColourCount(type) {
+        return type === "Saree" ? 2 : 4;
+      }
+
+      function makeLine(data, fallbackLineNo) {
+        const hsn = normalizeHsn(data && data.hsn);
+        const type = detectType(data && data.type, data && data.item, hsn);
+        const rate = Math.max(0, Number(data && data.rate) || 0);
+        let mrp = Math.max(0, Number(data && data.mrp) || 0);
+        if (rate > 0 && mrp <= 0) {
+          mrp = autoMrpFromRate(rate);
+        }
+        const qty = Math.max(0, Math.round(Number(data && data.qty) || 0));
+        const colours = [];
+        const cnt = defaultColourCount(type);
+        for (let i = 0; i < cnt; i++) colours.push(makeColour(type));
+        return {
+          id: makeId(),
+          line: Math.max(1, parseInt(data && data.line, 10) || fallbackLineNo || 1),
+          item: String((data && data.item) || "").trim(),
+          type: type,
+          qty: qty,
+          rate: rate,
+          mrp: mrp,
+          hsn: hsn,
+          colours: colours,
+          damageQty: 0,
+          damageNote: "",
+          sameAsPrev: false
+        };
+      }
+
+      function ensureLineShape(line, idx) {
+        if (!line.id) line.id = makeId();
+        line.line = parseInt(line.line, 10) || (idx + 1);
+        line.type = ITEM_TYPES.indexOf(line.type) >= 0 ? line.type : detectType(line.type, line.item, line.hsn);
+        line.hsn = normalizeHsn(line.hsn);
+        line.qty = Math.max(0, Number(line.qty) || 0);
+        line.rate = Math.max(0, Number(line.rate) || 0);
+        line.mrp = Math.max(0, Number(line.mrp) || 0);
+        line.damageQty = Math.max(0, Math.round(Number(line.damageQty) || 0));
+        line.damageNote = String(line.damageNote || "");
+        line.sameAsPrev = Boolean(line.sameAsPrev);
+        if (!Array.isArray(line.colours) || line.colours.length === 0) {
+          line.colours = [];
+          const cnt = defaultColourCount(line.type);
+          for (let i = 0; i < cnt; i++) line.colours.push(makeColour(line.type));
+        } else {
+          for (let i = 0; i < line.colours.length; i++) {
+            const c = line.colours[i];
+            if (!c.id) c.id = makeId();
+            c.name = String(c.name || "");
+            c.oldCode = String(c.oldCode || "");
+            c.qty = Math.max(0, Math.round(Number(c.qty) || 0));
+            if (!c.sizes || typeof c.sizes !== "object") c.sizes = {};
+            for (let s = 0; s < KURTI_SIZES.length; s++) {
+              const sk = KURTI_SIZES[s];
+              c.sizes[sk] = Math.max(0, Math.round(Number(c.sizes[sk]) || 0));
+            }
+          }
+        }
+      }
+
+      function stripKurtiSuffix(code) {
+        const s = String(code || "").trim().toUpperCase().replace(/\s+/g, "");
+        const m = s.match(/^([A-Z]*\d+)(3XL|4XL|5XL|XXL|XL|S|M|L)$/i);
+        return m ? m[1] : s;
+      }
+
+      function cleanOldCode(raw, type) {
+        let s = String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+        if (!s) return "";
+        if (type === "Kurti") s = stripKurtiSuffix(s);
+        return s;
+      }
+
+      function colourTotal(line, cIdx) {
+        const c = line.colours[cIdx];
+        if (!c) return 0;
+        if (line.type === "Kurti") {
+          let sum = 0;
+          for (let i = 0; i < KURTI_SIZES.length; i++) {
+            sum += Math.max(0, Math.round(Number(c.sizes[KURTI_SIZES[i]]) || 0));
+          }
+          return sum;
+        }
+        return Math.max(0, Math.round(Number(c.qty) || 0));
+      }
+
+      function packetPiecesTotal(line) {
+        let sum = 0;
+        for (let i = 0; i < line.colours.length; i++) {
+          sum += colourTotal(line, i);
+        }
+        return sum + Math.max(0, Math.round(Number(line.damageQty) || 0));
+      }
+
+      function computeCodes() {
+        const pfx = String(state.pfx || "CS").trim().toUpperCase() || "CS";
+        let nextNum = Math.max(1, parseInt(state.nextNo, 10) || 130);
+        const packetResults = [];
+
+        for (let pi = 0; pi < state.lines.length; pi++) {
+          const line = state.lines[pi];
+          const prevLine = pi > 0 ? state.lines[pi - 1] : null;
+          const prevRes = pi > 0 ? packetResults[pi - 1] : null;
+          const useBalance = Boolean(prevLine && line.sameAsPrev && prevLine.type === line.type);
+          const entries = [];
+
+          for (let ci = 0; ci < line.colours.length; ci++) {
+            const c = line.colours[ci];
+            const total = colourTotal(line, ci);
+            const typed = cleanOldCode(c.oldCode, line.type);
+            let code = "";
+            let isOld = false;
+            let isBalance = false;
+
+            if (typed) {
+              code = typed;
+              isOld = true;
+            } else if (useBalance && prevRes && prevRes[ci] && prevRes[ci].code) {
+              code = prevRes[ci].code;
+              isOld = prevRes[ci].isOld;
+              isBalance = true;
+            } else if (total > 0) {
+              code = pfx + String(nextNum);
+              nextNum++;
+            }
+
+            entries.push({
+              code: code,
+              isOld: isOld,
+              isBalance: isBalance,
+              total: total
+            });
+          }
+          packetResults.push(entries);
+        }
+
+        return {
+          pfx: pfx,
+          nextNum: nextNum,
+          packets: packetResults
+        };
+      }
+
+      function buildExportData() {
+        const codes = computeCodes();
+        const rows = [];
+        const codeLines = {}; // { [exportCode]: Set<lineNo> }
+        const codeHasNonBalanceDup = {};
+        const oldCodesUsed = [];
+        const damagedItems = [];
+        const mismatchedPackets = [];
+        const gst18Lines = [];
+        let totalBillQty = 0;
+        let totalCountedQty = 0;
+
+        const seenCodeOccurrences = {}; // code -> [{line, isBalance}]
+
+        for (let pi = 0; pi < state.lines.length; pi++) {
+          const line = state.lines[pi];
+          const pCodes = codes.packets[pi] || [];
+          const pTotal = packetPiecesTotal(line);
+          totalBillQty += Number(line.qty) || 0;
+          totalCountedQty += pTotal;
+
+          if (pTotal !== (Number(line.qty) || 0)) {
+            mismatchedPackets.push({
+              index: pi,
+              line: line.line,
+              counted: pTotal,
+              billQty: Number(line.qty) || 0
+            });
+          }
+
+          if (line.damageQty > 0) {
+            damagedItems.push({
+              line: line.line,
+              qty: line.damageQty,
+              note: line.damageNote
+            });
+          }
+
+          const lineExportCodes = [];
+
+          for (let ci = 0; ci < line.colours.length; ci++) {
+            const c = line.colours[ci];
+            const info = pCodes[ci] || { code: "", isOld: false, isBalance: false, total: 0 };
+            if (info.total <= 0) continue;
+
+            if (info.isOld && info.code) {
+              oldCodesUsed.push({
+                line: line.line,
+                code: info.code
+              });
+            }
+
+            if (line.type === "Kurti") {
+              for (let s = 0; s < KURTI_SIZES.length; s++) {
+                const sz = KURTI_SIZES[s];
+                const q = Math.max(0, Math.round(Number(c.sizes[sz]) || 0));
+                if (q <= 0) continue;
+                const fullCode = info.code + sz;
+                lineExportCodes.push(fullCode);
+                rows.push({
+                  REMARKS: Number(line.line) || line.line,
+                  CODE: fullCode,
+                  QTY: q,
+                  Price: Number(line.mrp) || 0,
+                  PurchRate: Number(line.rate) || 0,
+                  RATE: Number(line.mrp) || 0,
+                  HSN: normalizeHsn(line.hsn),
+                  WEBSIZE: sz,
+                  COMPANY_BARCODE: String(line.item || "")
+                });
+                if (!seenCodeOccurrences[fullCode]) seenCodeOccurrences[fullCode] = [];
+                seenCodeOccurrences[fullCode].push({ line: line.line, isBalance: info.isBalance });
+              }
+            } else {
+              const q = Math.max(0, Math.round(Number(c.qty) || 0));
+              if (q <= 0) continue;
+              lineExportCodes.push(info.code);
+              rows.push({
+                REMARKS: Number(line.line) || line.line,
+                CODE: info.code,
+                QTY: q,
+                Price: Number(line.mrp) || 0,
+                PurchRate: Number(line.rate) || 0,
+                RATE: Number(line.mrp) || 0,
+                HSN: normalizeHsn(line.hsn),
+                WEBSIZE: "F",
+                COMPANY_BARCODE: String(line.item || "")
+              });
+              if (!seenCodeOccurrences[info.code]) seenCodeOccurrences[info.code] = [];
+              seenCodeOccurrences[info.code].push({ line: line.line, isBalance: info.isBalance });
+            }
+          }
+
+          if (isHsn18(line.hsn, line.mrp)) {
+            const uniqueCodes = [];
+            for (let k = 0; k < lineExportCodes.length; k++) {
+              if (uniqueCodes.indexOf(lineExportCodes[k]) < 0) uniqueCodes.push(lineExportCodes[k]);
+            }
+            gst18Lines.push({
+              id: line.id,
+              line: line.line,
+              mrp: Number(line.mrp) || 0,
+              hsn: normalizeHsn(line.hsn),
+              item: line.item || "",
+              codes: uniqueCodes
+            });
+          }
+        }
+
+        const duplicates = [];
+        const dupKeys = Object.keys(seenCodeOccurrences);
+        for (let i = 0; i < dupKeys.length; i++) {
+          const code = dupKeys[i];
+          const occ = seenCodeOccurrences[code];
+          if (occ.length > 1) {
+            const linesList = [];
+            let allBalance = true;
+            for (let j = 0; j < occ.length; j++) {
+              if (linesList.indexOf(occ[j].line) < 0) linesList.push(occ[j].line);
+              if (!occ[j].isBalance) allBalance = false;
+            }
+            duplicates.push({
+              code: code,
+              lines: linesList,
+              count: occ.length,
+              isBalanceShare: occ.some(function (o) { return o.isBalance; }) && linesList.length > 1
+            });
+          }
+        }
+
+        return {
+          codes: codes,
+          rows: rows,
+          duplicates: duplicates,
+          oldCodesUsed: oldCodesUsed,
+          damagedItems: damagedItems,
+          mismatchedPackets: mismatchedPackets,
+          totalBillQty: totalBillQty,
+          totalCountedQty: totalCountedQty,
+          gst18Lines: gst18Lines
+        };
+      }
+
+      // ============================================================
+      // TOAST & MODALS (no alert/confirm/prompt)
+      // ============================================================
+      function showToast(msg, kind) {
+        const root = document.getElementById("toastRoot");
+        if (!root) return;
+        root.innerHTML = '<div class="toast ' + esc(kind || "") + '">' + esc(msg) + '</div>';
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          root.innerHTML = "";
+        }, 2800);
+      }
+
+      function closeModal() {
+        const root = document.getElementById("modalRoot");
+        if (root) root.innerHTML = "";
+      }
+
+      function openModal(opts) {
+        const root = document.getElementById("modalRoot");
+        if (!root) return;
+        const buttonsHtml = (opts.buttons || []).map(function (b, idx) {
+          return '<button type="button" class="btn ' + esc(b.cls || "") + '" data-modal-btn="' + idx + '">' + esc(b.label) + '</button>';
+        }).join("");
+        root.innerHTML =
+          '<div class="modal-backdrop" id="modalBackdrop">' +
+            '<div class="modal-box" role="dialog" aria-modal="true">' +
+              '<h3 class="modal-title">' + esc(opts.title || "") + '</h3>' +
+              '<div class="modal-body">' + (opts.html || "") + '</div>' +
+              '<div class="modal-actions">' + buttonsHtml + '</div>' +
+            '</div>' +
+          '</div>';
+
+        const btns = root.querySelectorAll("[data-modal-btn]");
+        btns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const idx = Number(btn.getAttribute("data-modal-btn"));
+            const def = opts.buttons[idx];
+            if (def && def.close !== false) closeModal();
+            if (def && typeof def.onClick === "function") def.onClick();
+          });
+        });
+
+        const backdrop = document.getElementById("modalBackdrop");
+        if (backdrop && opts.dismissOnBackdrop !== false) {
+          backdrop.addEventListener("click", function (e) {
+            if (e.target === backdrop) closeModal();
+          });
+        }
+      }
+
+      function showHelpModal() {
+        openModal({
+          title: "How to use Elite Joanns Stock Count",
+          html:
+            '<div><strong>1. Purchase Bill</strong><br/>Upload bill photos, a PDF, or an Excel file, or tap <em>Use sample bill</em> to practice. Check each line&rsquo;s Qty, Rate, MRP, HSN and Item code. Make sure every line has an MRP before starting.</div>' +
+            '<div><strong>2. Count Packets</strong><br/>Use the top tabs (1, 2, 3&hellip;) to count each bill line. For Churidar/Saree, count per colour. For Kurti, count each size under each colour. Press and hold <strong>+</strong> or <strong>&minus;</strong> to count fast.</div>' +
+            '<div><strong>3. Codes &amp; Repeat Items</strong><br/>New colours get codes automatically. To reuse an old code for a repeat item, type it in the code box (shown in yellow). For Kurtis, type just the base code &mdash; size is added automatically.</div>' +
+            '<div><strong>4. Damaged Pieces</strong><br/>Enter damaged pieces under Damaged pcs. They count toward the bill total but are left out of the Excel upload.</div>' +
+            '<div><strong>5. Excel Upload</strong><br/>Check the green/red list and finish the 18% GST checklist if shown. Download or share the Excel file, then delete the extra <em>COMPANY BARCODE</em> column before uploading to Chittappan&rsquo;s software.</div>',
+          buttons: [{ label: "Got it", cls: "btn-primary" }]
+        });
+      }
+
+      function promptAccessCode() {
+        return new Promise(function (resolve) {
+          openModal({
+            title: "Enter access code",
+            dismissOnBackdrop: false,
+            html:
+              '<div class="muted">Type the shop access code once. It will be saved on this phone.</div>' +
+              '<input type="password" id="aiCodeInput" placeholder="Access code" autocomplete="off" />',
+            buttons: [
+              {
+                label: "Save & continue",
+                cls: "btn-primary",
+                close: false,
+                onClick: function () {
+                  const el = document.getElementById("aiCodeInput");
+                  const val = el ? el.value.trim() : "";
+                  if (!val) {
+                    if (el) el.classList.add("input-error");
+                    return;
+                  }
+                  try { localStorage.setItem(STORAGE_CODE, val); } catch (e) {}
+                  closeModal();
+                  resolve(val);
+                }
+              },
+              {
+                label: "Cancel",
+                cls: "btn-ghost",
+                onClick: function () { resolve(null); }
+              }
+            ]
+          });
+          setTimeout(function () {
+            const el = document.getElementById("aiCodeInput");
+            if (el) {
+              el.focus();
+              el.addEventListener("keydown", function (e) {
+                if (e.key === "Enter") {
+                  const btn = document.querySelector("[data-modal-btn='0']");
+                  if (btn) btn.click();
+                }
+              });
+            }
+          }, 50);
+        });
+      }
+
+      // ============================================================
+      // AI WORKER CALLER (optional)
+      // ============================================================
+      function aiEnabled() {
+        return typeof WORKER_URL === "string" &&
+          WORKER_URL.trim().length > 0 &&
+          !WORKER_URL.trim().startsWith("PASTE");
+      }
+
+      function extractFirstJson(text) {
+        const s = String(text || "");
+        const start = s.indexOf("{");
+        if (start < 0) return null;
+        let depth = 0;
+        let inStr = false;
+        let escaped = false;
+        for (let i = start; i < s.length; i++) {
+          const ch = s[i];
+          if (inStr) {
+            if (escaped) {
+              escaped = false;
+            } else if (ch === "\\") {
+              escaped = true;
+            } else if (ch === '"') {
+              inStr = false;
+            }
+          } else {
+            if (ch === '"') inStr = true;
+            else if (ch === "{") depth++;
+            else if (ch === "}") {
+              depth--;
+              if (depth === 0) {
+                const candidate = s.slice(start, i + 1);
+                try {
+                  return JSON.parse(candidate);
+                } catch (e) {
+                  return null;
+                }
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      async function callAI(prompt, images, tier) {
+        if (!aiEnabled()) {
+          throw new Error("not available, upload the Excel instead");
+        }
+        let code = "";
+        try { code = localStorage.getItem(STORAGE_CODE) || ""; } catch (e) {}
+        if (!code) {
+          code = await promptAccessCode();
+          if (!code) throw new Error("Cancelled: access code required.");
+        }
+
+        const res = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-App-Code": code
+          },
+          body: JSON.stringify({
+            prompt: prompt,
+            images: images || [],
+            tier: tier === "quick" ? "quick" : "default"
+          })
+        });
+
+        if (res.status === 401) {
+          try { localStorage.removeItem(STORAGE_CODE); } catch (e) {}
+          throw new Error("Wrong access code. Please try again.");
+        }
+        if (res.status === 429) {
+          throw new Error("Too many requests. Please wait a moment and try again.");
+        }
+        if (!res.ok) {
+          throw new Error("Request failed (HTTP " + res.status + ").");
+        }
+        const data = await res.json();
+        return String((data && data.text) || "");
+      }
+
+      function shrinkCanvasToBase64(canvas, maxSide, quality) {
+        let w = canvas.width;
+        let h = canvas.height;
+        if (w > maxSide || h > maxSide) {
+          const scale = maxSide / Math.max(w, h);
+          const out = document.createElement("canvas");
+          out.width = Math.round(w * scale);
+          out.height = Math.round(h * scale);
+          const ctx = out.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, out.width, out.height);
+          ctx.drawImage(canvas, 0, 0, out.width, out.height);
+          return out.toDataURL("image/jpeg", quality).replace(/^data:image\/jpeg;base64,/, "");
+        }
+        return canvas.toDataURL("image/jpeg", quality).replace(/^data:image\/jpeg;base64,/, "");
+      }
+
+      function imageFileToBase64(file) {
+        return new Promise(function (resolve, reject) {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = function () {
+            try {
+              const maxSide = 1800;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              const scale = (w > maxSide || h > maxSide) ? (maxSide / Math.max(w, h)) : 1;
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, Math.round(w * scale));
+              canvas.height = Math.max(1, Math.round(h * scale));
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              const b64 = canvas.toDataURL("image/jpeg", 0.85).replace(/^data:image\/jpeg;base64,/, "");
+              URL.revokeObjectURL(url);
+              resolve(b64);
+            } catch (err) {
+              URL.revokeObjectURL(url);
+              reject(err);
+            }
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            reject(new Error("Could not read image file."));
+          };
+          img.src = url;
+        });
+      }
+
+      async function pdfFileToImages(file) {
+        if (typeof pdfjsLib === "undefined") {
+          throw new Error("PDF reader failed to load. Check internet connection.");
+        }
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const pageCount = Math.min(4, pdf.numPages);
+        const images = [];
+        for (let p = 1; p <= pageCount; p++) {
+          const page = await pdf.getPage(p);
+          const viewport = page.getViewport({ scale: 2 });
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.round(viewport.width);
+          canvas.height = Math.round(viewport.height);
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+          images.push(shrinkCanvasToBase64(canvas, 1800, 0.85));
+        }
+        return images;
+      }
+
+      const BILL_PROMPT =
+        'Read this Indian textile wholesale purchase bill and return ONLY JSON: ' +
+        '{"supplier":"","bill_no":"","lines":[{"line":1,"item":"","type":"Churidar","qty":0,"rate":0,"mrp":0,"hsn":""}],"unclear":""}. ' +
+        'Rules: one entry per product line in bill order; line = serial number; item = design/style code as printed; ' +
+        'type is Churidar (churidar material, dress material, suit, salwar), Kurti (kurti, kurta, top, readymade with sizes) or Saree, ' +
+        'and if unsure HSN starting 61 or 62 means Kurti else Churidar; qty = pieces; rate = rate per piece as printed before discount; ' +
+        'mrp = selling price per piece if written on the bill (often handwritten) else 0; hsn = HSN digits as printed; ' +
+        'bill_no = the invoice number printed on the bill exactly as printed, never the date, GSTIN or phone; ' +
+        'skip totals, tax, discount and freight rows; add "unclear" with a short reason if parts are too blurry.';
+
+      async function handleBillImages(fileList, sourceName, isPdf) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        if (!aiEnabled()) {
+          billBanner = { kind: "yellow", text: "Photo/PDF reading is not available, upload the Excel instead." };
+          render();
+          return;
+        }
+        busyMessage = isPdf ? "Reading PDF bill..." : "Reading bill photo...";
+        billBanner = null;
+        render();
+        try {
+          let images = [];
+          if (isPdf) {
+            images = await pdfFileToImages(files[0]);
+          } else {
+            for (let i = 0; i < files.length; i++) {
+              images.push(await imageFileToBase64(files[i]));
+            }
+          }
+          const reply = await callAI(BILL_PROMPT, images, "default");
+          const parsed = extractFirstJson(reply);
+          if (!parsed || !Array.isArray(parsed.lines)) {
+            throw new Error("Could not read bill lines from reply. Try a clearer photo or upload Excel.");
+          }
+          const savedNext = loadNextCode();
+          state.supplier = String(parsed.supplier || "").trim();
+          let bNo = String(parsed.bill_no || "").trim();
+          if (!bNo && isPdf && sourceName) {
+            const m = String(sourceName).match(/\d{3,}/);
+            if (m) bNo = m[0];
+          }
+          state.billNo = bNo;
+          state.pfx = state.pfx || savedNext.pfx;
+          state.nextNo = parseInt(state.nextNo, 10) || savedNext.start;
+          state.lines = parsed.lines.map(function (ln, idx) {
+            return makeLine(ln, idx + 1);
+          });
+          state.gstChecked = {};
+          resumeBannerDismissed = true;
+
+          if (parsed.unclear && String(parsed.unclear).trim()) {
+            billBanner = { kind: "yellow", text: "Please check: " + String(parsed.unclear).trim() };
+          } else {
+            billBanner = { kind: "green", text: "Bill read (" + state.lines.length + " lines). Check details before starting." };
+          }
+        } catch (err) {
+          billBanner = { kind: "red", text: err && err.message ? err.message : "Could not read bill." };
+        } finally {
+          busyMessage = "";
+          render();
+        }
+      }
+
+      // ============================================================
+      // EXCEL UPLOAD
+      // ============================================================
+      function handleExcelUpload(file) {
+        if (!file) return;
+        if (typeof XLSX === "undefined") {
+          billBanner = { kind: "red", text: "Excel reader failed to load. Check internet connection." };
+          render();
+          return;
+        }
+        busyMessage = "Reading Excel file...";
+        billBanner = null;
+        render();
+
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const data = new Uint8Array(e.target.result);
+            const wb = XLSX.read(data, { type: "array" });
+            if (!wb.SheetNames || !wb.SheetNames.length) {
+              throw new Error("Excel file has no sheets.");
+            }
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const grid = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+            let headerIdx = -1;
+            for (let r = 0; r < grid.length; r++) {
+              const row = grid[r];
+              if (!Array.isArray(row)) continue;
+              const found = row.some(function (cell) {
+                const t = String(cell || "").trim().toLowerCase();
+                return t === "qty" || t.indexOf("qty") >= 0 || t.indexOf("quantity") >= 0;
+              });
+              if (found) {
+                headerIdx = r;
+                break;
+              }
+            }
+            if (headerIdx < 0) {
+              throw new Error("Could not find a header row containing QTY.");
+            }
+
+            const headers = grid[headerIdx].map(function (c) {
+              return String(c || "").trim().toLowerCase();
+            });
+
+            function findCol(matchFn, excludeFn) {
+              for (let i = 0; i < headers.length; i++) {
+                const h = headers[i];
+                if (!h) continue;
+                if (excludeFn && excludeFn(h)) continue;
+                if (matchFn(h)) return i;
+              }
+              return -1;
+            }
+
+            const colHsn = findCol(function (h) { return h.indexOf("hsn") >= 0; });
+            const colQty = findCol(function (h) { return /(qty|quantity|pcs)/.test(h); });
+            const colRate = findCol(function (h) { return /(rate|purch|cost)/.test(h); });
+            const colMrp = findCol(function (h) { return /(mrp|price|sale)/.test(h); });
+            const colLine = findCol(
+              function (h) { return /\b(line|sl|s\.?no|sno|sr|no)\b/.test(h) || h === "sl." || h === "sr."; },
+              function (h) { return h.indexOf("bill") >= 0 || h.indexOf("gst") >= 0 || h.indexOf("hsn") >= 0 || h.indexOf("phone") >= 0; }
+            );
+            const colItem = findCol(
+              function (h) { return /(item|design|style|code|barcode)/.test(h); },
+              function (h) { return h.indexOf("hsn") >= 0 || h.indexOf("gst") >= 0; }
+            );
+            const colType = findCol(
+              function (h) { return /(type|desc|product|particular|category)/.test(h); }
+            );
+
+            if (colQty < 0) {
+              throw new Error("Could not detect the QTY column in this file.");
+            }
+
+            const skipRe = /\b(total|subtotal|sub total|grand total|tax|cgst|sgst|igst|gst|discount|freight|round off|rounding)\b/i;
+            const imported = [];
+            let seq = 1;
+
+            for (let r = headerIdx + 1; r < grid.length; r++) {
+              const row = grid[r];
+              if (!Array.isArray(row)) continue;
+              const qtyRaw = row[colQty];
+              const qtyNum = Number(String(qtyRaw == null ? "" : qtyRaw).replace(/[^0-9.\-]/g, ""));
+              if (!isFinite(qtyNum) || qtyNum <= 0) continue;
+
+              const labelSample = [
+                colItem >= 0 ? row[colItem] : "",
+                colType >= 0 ? row[colType] : "",
+                colLine >= 0 ? row[colLine] : ""
+              ].join(" ").trim();
+              if (skipRe.test(labelSample)) continue;
+
+              const num = function (col) {
+                if (col < 0) return 0;
+                const v = Number(String(row[col] == null ? "" : row[col]).replace(/[^0-9.\-]/g, ""));
+                return isFinite(v) ? v : 0;
+              };
+
+              const hsn = colHsn >= 0 ? normalizeHsn(row[colHsn]) : "";
+              const rawType = colType >= 0 ? String(row[colType] || "").trim() : "";
+              const rawItem = colItem >= 0 ? String(row[colItem] || "").trim() : "";
+              const rawLineNo = colLine >= 0 ? parseInt(row[colLine], 10) : NaN;
+
+              imported.push(
+                makeLine(
+                  {
+                    line: rawLineNo > 0 ? rawLineNo : seq,
+                    item: rawItem,
+                    type: rawType,
+                    qty: Math.round(qtyNum),
+                    rate: num(colRate),
+                    mrp: num(colMrp),
+                    hsn: hsn
+                  },
+                  seq
+                )
+              );
+              seq++;
+            }
+
+            if (!imported.length) {
+              throw new Error("No product lines found below the header row.");
+            }
+
+            state.lines = imported;
+            state.gstChecked = {};
+            resumeBannerDismissed = true;
+            billBanner = { kind: "green", text: "Loaded " + imported.length + " lines from Excel." };
+          } catch (err) {
+            billBanner = { kind: "red", text: err && err.message ? err.message : "Could not read Excel file." };
+          } finally {
+            busyMessage = "";
+            render();
+          }
+        };
+        reader.onerror = function () {
+          busyMessage = "";
+          billBanner = { kind: "red", text: "Could not read Excel file." };
+          render();
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      // ============================================================
+      // SAMPLE BILL
+      // ============================================================
+      function loadSampleBill() {
+        const savedNext = loadNextCode();
+        state.supplier = "KERALA SILKS & TEXTILES";
+        state.billNo = "KST-2026-418";
+        state.pfx = savedNext.pfx;
+        state.nextNo = savedNext.start;
+        state.gstChecked = {};
+        state.lines = [
+          makeLine({ line: 1, item: "DN-4410", type: "Churidar", qty: 12, rate: 950, mrp: 0, hsn: "5407" }, 1),
+          makeLine({ line: 2, item: "DN-4415", type: "Churidar", qty: 8, rate: 1550, mrp: 2690, hsn: "6204" }, 2),
+          makeLine({ line: 3, item: "KR-882", type: "Kurti", qty: 10, rate: 1850, mrp: 3290, hsn: "6206" }, 3),
+          makeLine({ line: 4, item: "SR-109", type: "Saree", qty: 6, rate: 1200, mrp: 2150, hsn: "5208" }, 4)
+        ];
+        resumeBannerDismissed = true;
+        billBanner = { kind: "green", text: "Sample bill loaded (4 lines). Check MRPs and tap Start counting." };
+        render();
+      }
+
+      // ============================================================
+      // START COUNTING & 2499 RULE
+      // ============================================================
+      function handleStartCounting() {
+        if (!state.lines.length) {
+          billBanner = { kind: "red", text: "Add at least one bill line first." };
+          render();
+          return;
+        }
+        const missing = state.lines.filter(function (ln) {
+          return !(Number(ln.mrp) > 0);
+        });
+        if (missing.length > 0) {
+          billBanner = {
+            kind: "red",
+            text: "MRP is missing on line " + missing.map(function (l) { return l.line; }).join(", ") + ". Fill it before starting."
+          };
+          render();
+          return;
+        }
+
+        const rule2499 = state.lines.filter(function (ln) {
+          const h = normalizeHsn(ln.hsn);
+          const m = Number(ln.mrp) || 0;
+          return h.startsWith("6") && m >= 2500 && m <= 2849;
+        });
+
+        if (rule2499.length > 0) {
+          const listHtml = rule2499.map(function (ln) {
+            return (
+              '<div class="chk-item warn">' +
+                '<span class="chk-dot">!</span>' +
+                '<div>Line <strong>' + esc(ln.line) + '</strong> &middot; ' + esc(ln.type) +
+                (ln.item ? ' (' + esc(ln.item) + ')' : '') +
+                '<br/>HSN ' + esc(ln.hsn) + ' &middot; Current MRP: <strong>&#8377;' + esc(ln.mrp) + '</strong></div>' +
+              '</div>'
+            );
+          }).join("");
+
+          openModal({
+            title: "MRP will be changed to 2499. Is this OK?",
+            dismissOnBackdrop: false,
+            html: listHtml,
+            buttons: [
+              {
+                label: "Yes",
+                cls: "btn-yellow",
+                onClick: function () {
+                  rule2499.forEach(function (ln) { ln.mrp = 2499; });
+                  billBanner = null;
+                  packetStatusMsg = null;
+                  state.page = 0;
+                  render();
+                  window.scrollTo(0, 0);
+                }
+              },
+              {
+                label: "No",
+                cls: "btn-ghost",
+                onClick: function () {
+                  billBanner = null;
+                  packetStatusMsg = null;
+                  state.page = 0;
+                  render();
+                  window.scrollTo(0, 0);
+                }
+              }
+            ]
+          });
+          return;
+        }
+
+        billBanner = null;
+        packetStatusMsg = null;
+        state.page = 0;
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      // ============================================================
+      // COLOUR PHOTO AI (ALL & SINGLE)
+      // ============================================================
+      const ALL_COLOURS_PROMPT =
+        "This photo shows textile pieces laid out in 2 rows, half in each row (for example 1 2 3 in the top row and 4 5 6 in the bottom row). " +
+        "The person taking the photo is standing at the bottom of the photo holding the phone upright. " +
+        "Read the pieces left-to-right in the top row, then left-to-right in the bottom row. " +
+        "Use these shop colour names whenever matching: " + SHOP_COLOURS.join(", ") + ". " +
+        "Ignore white base/background, plastic covers and printed labels. " +
+        'Return ONLY JSON: {"colours":["Lavender","Teal Blue"],"clear":true,"problem":""}.';
+
+      async function handleAllColoursPhoto(packetIdx, file) {
+        if (!file) return;
+        if (!aiEnabled()) {
+          packetStatusMsg = { kind: "yellow", text: "AI colour reading is not available. Pick colours from the list." };
+          render();
+          return;
+        }
+        busyMessage = "Reading colours from photo...";
+        packetStatusMsg = null;
+        render();
+        try {
+          const b64 = await imageFileToBase64(file);
+          const reply = await callAI(ALL_COLOURS_PROMPT, [b64], "default");
+          const parsed = extractFirstJson(reply);
+          if (!parsed || !Array.isArray(parsed.colours)) {
+            throw new Error("Could not read colour list from photo.");
+          }
+          const line = state.lines[packetIdx];
+          for (let i = 0; i < parsed.colours.length; i++) {
+            const cname = String(parsed.colours[i] || "").trim();
+            if (!cname) continue;
+            if (i >= line.colours.length && line.colours.length < 24) {
+              line.colours.push(makeColour(line.type));
+            }
+            if (line.colours[i]) line.colours[i].name = cname;
+          }
+          if (parsed.clear === false || (parsed.problem && String(parsed.problem).trim())) {
+            packetStatusMsg = { kind: "yellow", text: "Check colours: " + (String(parsed.problem || "Photo was unclear.").trim()) };
+          } else {
+            packetStatusMsg = { kind: "green", text: "Updated " + parsed.colours.length + " colour names." };
+          }
+        } catch (err) {
+          packetStatusMsg = { kind: "red", text: err && err.message ? err.message : "Colour reading failed." };
+        } finally {
+          busyMessage = "";
+          render();
+        }
+      }
+
+      async function handleSingleColourPhoto(packetIdx, cIdx, file) {
+        if (!file) return;
+        if (!aiEnabled()) {
+          packetStatusMsg = { kind: "yellow", text: "AI colour reading is not available. Pick colour from the list." };
+          render();
+          return;
+        }
+        busyMessage = "Reading colour " + (cIdx + 1) + "...";
+        packetStatusMsg = null;
+        render();
+        try {
+          const b64 = await imageFileToBase64(file);
+          const prompt =
+            "Identify the main fabric colour of this single textile piece. " +
+            "Use one of these shop colour names whenever matching: " + SHOP_COLOURS.join(", ") + ". " +
+            "Ignore white base, plastic covers and labels. " +
+            'Return ONLY the colour name, or "UNCLEAR: short reason".';
+          const reply = (await callAI(prompt, [b64], "quick")).trim().replace(/^["']|["']$/g, "");
+          if (/^unclear/i.test(reply)) {
+            packetStatusMsg = { kind: "yellow", text: "Colour " + (cIdx + 1) + ": " + reply };
+          } else if (reply) {
+            state.lines[packetIdx].colours[cIdx].name = reply.split(/\r?\n/)[0].trim();
+            packetStatusMsg = { kind: "green", text: "Colour " + (cIdx + 1) + " set to " + state.lines[packetIdx].colours[cIdx].name + "." };
+          }
+        } catch (err) {
+          packetStatusMsg = { kind: "red", text: err && err.message ? err.message : "Colour reading failed." };
+        } finally {
+          busyMessage = "";
+          render();
+        }
+      }
+
+      // ============================================================
+      // VOICE / TYPED COUNTS AI
+      // ============================================================
+      async function handleVoiceCommand(packetIdx) {
+        const text = voiceInputText.trim();
+        if (!text) return;
+        if (!aiEnabled()) {
+          packetStatusMsg = { kind: "yellow", text: "AI command reading is not available. Enter counts directly below." };
+          render();
+          return;
+        }
+        const line = state.lines[packetIdx];
+        busyMessage = "Applying counts...";
+        packetStatusMsg = null;
+        render();
+        try {
+          const prompt =
+            "Parse this shop staff stock counting instruction into absolute counts.\n" +
+            "Item type: " + line.type + ".\n" +
+            "Current colour slots: 1 to " + line.colours.length + ".\n" +
+            (line.type === "Kurti" ? "Valid sizes: " + KURTI_SIZES.join(", ") + ".\n" : "Size must be null.\n") +
+            'Instruction: "' + text.replace(/"/g, "'") + '"\n' +
+            'Return ONLY JSON: {"set":[{"colour":1,"size":null,"count":5}],"damage":null,"next":false}';
+
+          const reply = await callAI(prompt, [], "quick");
+          const parsed = extractFirstJson(reply);
+          if (!parsed || typeof parsed !== "object") {
+            throw new Error("Could not understand that command.");
+          }
+
+          let applied = 0;
+          if (Array.isArray(parsed.set)) {
+            for (let i = 0; i < parsed.set.length; i++) {
+              const entry = parsed.set[i];
+              if (!entry) continue;
+              const cNum = parseInt(entry.colour, 10);
+              const cnt = Math.max(0, Math.round(Number(entry.count) || 0));
+              if (!(cNum >= 1 && cNum <= 50)) continue;
+              while (line.colours.length < cNum) line.colours.push(makeColour(line.type));
+              const col = line.colours[cNum - 1];
+              if (line.type === "Kurti") {
+                const rawSz = String(entry.size || "").trim().toUpperCase();
+                if (KURTI_SIZES.indexOf(rawSz) >= 0) {
+                  col.sizes[rawSz] = cnt;
+                  applied++;
+                }
+              } else {
+                col.qty = cnt;
+                applied++;
+              }
+            }
+          }
+          if (parsed.damage !== null && parsed.damage !== undefined && isFinite(Number(parsed.damage))) {
+            line.damageQty = Math.max(0, Math.round(Number(parsed.damage)));
+            applied++;
+          }
+          voiceInputText = "";
+          if (parsed.next === true) {
+            busyMessage = "";
+            render();
+            goNextPacket(packetIdx);
+            return;
+          }
+          packetStatusMsg = {
+            kind: applied > 0 ? "green" : "yellow",
+            text: applied > 0 ? "Applied " + applied + " update(s)." : "No counts matched that command."
+          };
+        } catch (err) {
+          packetStatusMsg = { kind: "red", text: err && err.message ? err.message : "Could not apply command." };
+        } finally {
+          busyMessage = "";
+          render();
+        }
+      }
+
+      // ============================================================
+      // NAVIGATION
+      // ============================================================
+      function goNextPacket(packetIdx) {
+        const line = state.lines[packetIdx];
+        const total = packetPiecesTotal(line);
+        const billQty = Number(line.qty) || 0;
+        const target = packetIdx + 1 < state.lines.length ? packetIdx + 1 : "excel";
+
+        if (total !== billQty) {
+          openModal({
+            title: "Quantity does not match",
+            html:
+              '<div>Packet <strong>' + esc(line.line) + '</strong> has <strong>' + esc(total) + '</strong> counted, ' +
+              'but bill shows <strong>' + esc(billQty) + '</strong>.</div>',
+            buttons: [
+              { label: "Stay and fix", cls: "btn-primary" },
+              {
+                label: "Go to next packet anyway",
+                cls: "btn-ghost",
+                onClick: function () {
+                  packetStatusMsg = null;
+                  state.page = target;
+                  render();
+                  window.scrollTo(0, 0);
+                }
+              }
+            ]
+          });
+          return;
+        }
+        packetStatusMsg = null;
+        state.page = target;
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      // ============================================================
+      // EXPORT HELPERS (COPY / SHARE / DOWNLOAD)
+      // ============================================================
+      const XL_HEADERS = [
+        "REMARKS",
+        "CODE",
+        "QTY",
+        "Price",
+        "PurchRate",
+        "RATE",
+        "HSN",
+        "WEBSIZE",
+        "COMPANY BARCODE"
+      ];
+
+      function buildUploadFilename() {
+        const raw = String(state.billNo || "").trim() || "DRAFT";
+        const safe = raw.replace(/[\\/:*?"<>|\s]+/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "");
+        return "SUPPLIER_BILL_NO_" + (safe || "DRAFT") + "_UPLOAD.xlsx";
+      }
+
+      function buildWorkbook(rows) {
+        const aoa = [XL_HEADERS];
+        for (let i = 0; i < rows.length; i++) {
+          const r = rows[i];
+          aoa.push([
+            r.REMARKS,
+            r.CODE,
+            r.QTY,
+            r.Price,
+            r.PurchRate,
+            r.RATE,
+            r.HSN,
+            r.WEBSIZE,
+            r.COMPANY_BARCODE
+          ]);
+        }
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        // Ensure HSN and CODE stay text in Excel
+        for (let rIdx = 1; rIdx <= rows.length; rIdx++) {
+          const codeRef = XLSX.utils.encode_cell({ r: rIdx, c: 1 });
+          const hsnRef = XLSX.utils.encode_cell({ r: rIdx, c: 6 });
+          const wsRef = XLSX.utils.encode_cell({ r: rIdx, c: 7 });
+          const bcRef = XLSX.utils.encode_cell({ r: rIdx, c: 8 });
+          if (ws[codeRef]) ws[codeRef].t = "s";
+          if (ws[hsnRef]) ws[hsnRef].t = "s";
+          if (ws[wsRef]) ws[wsRef].t = "s";
+          if (ws[bcRef]) ws[bcRef].t = "s";
+        }
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+        return wb;
+      }
+
+      function copyTextFallback(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+            return legacyCopy(text);
+          });
+        }
+        return Promise.resolve(legacyCopy(text));
+      }
+
+      function legacyCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function shareOrCopyText(text, successMsg) {
+        if (navigator.share) {
+          navigator.share({ text: text }).catch(function (err) {
+            if (err && err.name === "AbortError") return;
+            copyTextFallback(text).then(function () {
+              showToast(successMsg || "Copied to clipboard", "green");
+            });
+          });
+        } else {
+          copyTextFallback(text).then(function () {
+            showToast(successMsg || "Copied to clipboard", "green");
+          });
+        }
+      }
+
+      function collectExportIssues(data) {
+        const issues = [];
+        for (let i = 0; i < data.mismatchedPackets.length; i++) {
+          const m = data.mismatchedPackets[i];
+          const diff = m.counted - m.billQty;
+          issues.push(
+            "Line " + m.line + ": " + m.counted + " / " + m.billQty +
+            " (" + (diff > 0 ? diff + " extra" : Math.abs(diff) + " short") + ")"
+          );
+        }
+        if (data.totalCountedQty !== data.totalBillQty) {
+          issues.push("Total pieces: " + data.totalCountedQty + " / " + data.totalBillQty + " in bill");
+        }
+        for (let i = 0; i < data.duplicates.length; i++) {
+          const d = data.duplicates[i];
+          issues.push("Duplicate code " + d.code + " on lines " + d.lines.join(", "));
+        }
+        if (data.oldCodesUsed.length > 0) {
+          const uniq = [];
+          for (let i = 0; i < data.oldCodesUsed.length; i++) {
+            const label = data.oldCodesUsed[i].code + " (line " + data.oldCodesUsed[i].line + ")";
+            if (uniq.indexOf(label) < 0) uniq.push(label);
+          }
+          issues.push("Old codes reused: " + uniq.join(", "));
+        }
+        return issues;
+      }
+
+      function executeExcelExport(mode, data) {
+        if (typeof XLSX === "undefined") {
+          showToast("Excel library not loaded.", "red");
+          return;
+        }
+        const filename = buildUploadFilename();
+        const wb = buildWorkbook(data.rows);
+        saveNextCode(data.codes.pfx, data.codes.nextNum);
+
+        if (mode === "share") {
+          const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+          const blob = new Blob([wbout], {
+            type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          });
+          if (navigator.canShare && typeof File !== "undefined") {
+            const file = new File([blob], filename, { type: blob.type });
+            if (navigator.canShare({ files: [file] })) {
+              navigator.share({ files: [file], title: filename }).catch(function (err) {
+                if (err && err.name === "AbortError") return;
+                XLSX.writeFile(wb, filename);
+                showToast("Downloaded " + filename, "green");
+              });
+              return;
+            }
+          }
+          XLSX.writeFile(wb, filename);
+          showToast("Share not supported here — downloaded instead.", "yellow");
+          return;
+        }
+
+        XLSX.writeFile(wb, filename);
+        showToast("Downloaded " + filename, "green");
+      }
+
+      function runExportWithChecks(mode) {
+        const data = buildExportData();
+        if (!data.rows.length) {
+          showToast("No counted pieces to export.", "red");
+          return;
+        }
+        const issues = collectExportIssues(data);
+        if (issues.length > 0) {
+          const html = issues.map(function (msg) {
+            return '<div class="chk-item bad"><span class="chk-dot">!</span><div>' + esc(msg) + '</div></div>';
+          }).join("");
+          openModal({
+            title: "Please check before exporting",
+            html: html,
+            buttons: [
+              { label: "No, go back and check", cls: "btn-primary" },
+              {
+                label: "Yes, it is OK, download",
+                cls: "btn-ghost",
+                onClick: function () { executeExcelExport(mode, data); }
+              }
+            ]
+          });
+          return;
+        }
+        executeExcelExport(mode, data);
+      }
+
+      function buildGstText(data, includeStatus) {
+        const header =
+          "Elite Joanns — 18% GST items\n" +
+          (state.supplier ? "Supplier: " + state.supplier + "\n" : "") +
+          (state.billNo ? "Bill No: " + state.billNo + "\n" : "");
+        if (!data.gst18Lines.length) {
+          return header + "All items are 5% GST.";
+        }
+        const lines = data.gst18Lines.map(function (g) {
+          const done = Boolean(state.gstChecked[g.id]);
+          const codesTxt = g.codes.length ? g.codes.join(", ") : "(no codes yet)";
+          return (includeStatus ? (done ? "[DONE] " : "[PENDING] ") : "- ") +
+            "Line " + g.line + " | MRP ₹" + g.mrp + " | HSN " + g.hsn + " | Codes: " + codesTxt;
+        });
+        const pendingCount = data.gst18Lines.filter(function (g) { return !state.gstChecked[g.id]; }).length;
+        const footer = includeStatus
+          ? ("\nStatus: " + (pendingCount === 0 ? "Task complete - Good job!" : pendingCount + " of " + data.gst18Lines.length + " pending"))
+          : "\nPlease set 18% GST in the ER4U bill for these items.";
+        return header + lines.join("\n") + footer;
+      }
+
+      // ============================================================
+      // PRESS-AND-HOLD STEPPER BINDING
+      // ============================================================
+      function bindStepperButton(btn, onStep) {
+        let delayTimer = null;
+        let repeatTimer = null;
+        let tickCount = 0;
+        let active = false;
+
+        function stop() {
+          active = false;
+          if (delayTimer) { clearTimeout(delayTimer); delayTimer = null; }
+          if (repeatTimer) { clearInterval(repeatTimer); repeatTimer = null; }
+          tickCount = 0;
+        }
+
+        function startRepeat() {
+          if (!active) return;
+          repeatTimer = setInterval(function () {
+            if (!active) { stop(); return; }
+            tickCount++;
+            onStep();
+            if (tickCount === 8) {
+              clearInterval(repeatTimer);
+              repeatTimer = setInterval(function () {
+                if (!active) { stop(); return; }
+                onStep();
+              }, 50);
+            }
+          }, 95);
+        }
+
+        btn.addEventListener("pointerdown", function (e) {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          stop();
+          active = true;
+          onStep();
+          delayTimer = setTimeout(startRepeat, 380);
+        });
+        btn.addEventListener("pointerup", stop);
+        btn.addEventListener("pointerleave", stop);
+        btn.addEventListener("pointercancel", stop);
+        btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      }
+
+      // ============================================================
+      // RENDER TABBAR
+      // ============================================================
+      function renderTabbar() {
+        const wrap = document.getElementById("tabbarWrap");
+        const bar = document.getElementById("tabbar");
+        if (!state.lines.length) {
+          wrap.classList.add("hidden");
+          return;
+        }
+        wrap.classList.remove("hidden");
+        let html = '<button type="button" class="tab ' + (state.page === "bill" ? "active" : "") + '" data-tab="bill">Bill</button>';
+        for (let i = 0; i < state.lines.length; i++) {
+          const ln = state.lines[i];
+          const total = packetPiecesTotal(ln);
+          const billQty = Number(ln.qty) || 0;
+          let cls = "";
+          if (total > 0) cls = total === billQty ? "ok" : "bad";
+          if (state.page === i) cls += " active";
+          html += '<button type="button" class="tab ' + cls + '" data-tab="' + i + '">' + esc(ln.line) + '</button>';
+        }
+        html += '<button type="button" class="tab ' + (state.page === "excel" ? "active" : "") + '" data-tab="excel">Excel</button>';
+        bar.innerHTML = html;
+
+        bar.querySelectorAll("[data-tab]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const t = btn.getAttribute("data-tab");
+            packetStatusMsg = null;
+            if (t === "bill" || t === "excel") state.page = t;
+            else state.page = parseInt(t, 10);
+            render();
+            window.scrollTo(0, 0);
+          });
+        });
+
+        // Keep active tab in view
+        const activeBtn = bar.querySelector(".tab.active");
+        if (activeBtn && activeBtn.scrollIntoView) {
+          activeBtn.scrollIntoView({ block: "nearest", inline: "center" });
+        }
+      }
+
+      function updateActiveTabState(packetIdx) {
+        const bar = document.getElementById("tabbar");
+        if (!bar) return;
+        const btn = bar.querySelector('[data-tab="' + packetIdx + '"]');
+        if (!btn) return;
+        const ln = state.lines[packetIdx];
+        const total = packetPiecesTotal(ln);
+        btn.classList.remove("ok", "bad");
+        if (total > 0) btn.classList.add(total === (Number(ln.qty) || 0) ? "ok" : "bad");
+      }
+
+      // ============================================================
+      // RENDER BILL PAGE
+      // ============================================================
+      function renderBillPage(container) {
+        const savedInfo = hasInitialSave && !resumeBannerDismissed;
+        let html = '<div class="page">';
+
+        if (savedInfo) {
+          html +=
+            '<div class="card" style="border-color: var(--yellow);">' +
+              '<div class="bold yellow-txt" style="margin-bottom:8px;">Saved bill found on this phone</div>' +
+              '<div class="stack">' +
+                '<button type="button" class="btn btn-yellow" id="btnContinueSaved">Continue the saved bill</button>' +
+                '<button type="button" class="btn btn-ghost" id="btnClearSaved">Start a fresh bill</button>' +
+              '</div>' +
+            '</div>';
+        }
+
+        if (busyMessage) {
+          html += '<div class="banner yellow row"><span class="spinner"></span><span>' + esc(busyMessage) + '</span></div>';
+        }
+        if (billBanner) {
+          html += '<div class="banner ' + esc(billBanner.kind) + '">' + esc(billBanner.text) + '</div>';
+        }
+
+        // Upload section
+        html +=
+          '<div class="card">' +
+            '<h2 class="card-title">1. Upload purchase bill</h2>' +
+            '<div class="upload-grid">' +
+              '<label class="upload-tile full">Take bill photo now (camera)<input type="file" id="inCamBill" accept="image/*" capture="environment" /></label>' +
+              '<label class="upload-tile">Photo / Scan<input type="file" id="inPhotoBill" accept="image/*" multiple /></label>' +
+              '<label class="upload-tile">PDF bill<input type="file" id="inPdfBill" accept="application/pdf,.pdf" /></label>' +
+              '<label class="upload-tile">Excel (.xlsx / .csv)<input type="file" id="inExcelBill" accept=".xlsx,.xls,.csv" /></label>' +
+              '<button type="button" class="btn" id="btnSample" style="min-height:54px;">Use sample bill</button>' +
+            '</div>' +
+            (!aiEnabled()
+              ? '<div class="small muted" style="margin-top:8px;">Photo/PDF reading: not available, upload the Excel instead.</div>'
+              : '') +
+          '</div>';
+
+        // Bill info section
+        html +=
+          '<div class="card">' +
+            '<h2 class="card-title">Bill details</h2>' +
+            '<div class="stack">' +
+              '<div>' +
+                '<label class="field-label" for="fSupplier">Supplier</label>' +
+                '<input type="text" id="fSupplier" value="' + esc(state.supplier) + '" placeholder="Supplier name" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="fBillNo">Bill no.</label>' +
+                '<input type="text" id="fBillNo" value="' + esc(state.billNo) + '" placeholder="Invoice number" />' +
+              '</div>' +
+              '<div class="grid-2">' +
+                '<div>' +
+                  '<label class="field-label" for="fPfx">Code prefix</label>' +
+                  '<input type="text" id="fPfx" value="' + esc(state.pfx) + '" placeholder="CS" style="text-transform:uppercase;" />' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label" for="fNextNo">Next new code no.</label>' +
+                  '<input type="number" id="fNextNo" inputmode="numeric" value="' + esc(state.nextNo) + '" min="1" />' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        // Bill lines
+        html += '<div class="card"><div class="row-between" style="margin-bottom:10px;"><h2 class="card-title" style="margin:0;">Bill lines (' + state.lines.length + ')</h2></div>';
+        if (!state.lines.length) {
+          html += '<div class="muted small" style="margin-bottom:10px;">Upload a bill above, use the sample bill, or add lines manually.</div>';
+        } else {
+          html += '<div class="stack">';
+          for (let i = 0; i < state.lines.length; i++) {
+            const ln = state.lines[i];
+            const m = computeLineMetrics(ln);
+            const warn18 = isBillWarning18(ln.hsn, ln.mrp);
+            const mrpMissing = !(Number(ln.mrp) > 0);
+            html +=
+              '<div class="line-card" data-line-card="' + i + '">' +
+                '<div class="line-card-head">' +
+                  '<div class="row">' +
+                    '<span class="line-num-chip">#' + esc(ln.line) + '</span>' +
+                    '<span class="badge red ' + (warn18 ? '' : 'hidden') + '" data-warn18="' + i + '">18% GST</span>' +
+                  '</div>' +
+                  '<button type="button" class="icon-btn del" data-del-line="' + i + '" aria-label="Delete line">&times;</button>' +
+                '</div>' +
+                '<div class="grid-2">' +
+                  '<div>' +
+                    '<label class="field-label">Type</label>' +
+                    '<select data-line-field="type" data-idx="' + i + '">' +
+                      ITEM_TYPES.map(function (t) {
+                        return '<option value="' + esc(t) + '"' + (ln.type === t ? ' selected' : '') + '>' + esc(t) + '</option>';
+                      }).join("") +
+                    '</select>' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">Qty (pcs)</label>' +
+                    '<input type="number" inputmode="numeric" min="0" data-line-field="qty" data-idx="' + i + '" value="' + esc(ln.qty || "") + '" placeholder="0" />' +
+                  '</div>' +
+                '</div>' +
+                '<div class="grid-3">' +
+                  '<div>' +
+                    '<label class="field-label">Rate</label>' +
+                    '<input type="number" inputmode="decimal" min="0" step="any" data-line-field="rate" data-idx="' + i + '" value="' + esc(ln.rate || "") + '" placeholder="0" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">MRP</label>' +
+                    '<input type="number" inputmode="numeric" min="0" step="1" class="' + (mrpMissing ? 'input-error' : '') + '" data-line-field="mrp" data-idx="' + i + '" value="' + esc(ln.mrp || "") + '" placeholder="MRP" />' +
+                  '</div>' +
+                  '<div>' +
+                    '<label class="field-label">HSN</label>' +
+                    '<input type="text" inputmode="numeric" maxlength="4" data-line-field="hsn" data-idx="' + i + '" value="' + esc(ln.hsn) + '" placeholder="6204" />' +
+                  '</div>' +
+                '</div>' +
+                '<div>' +
+                  '<label class="field-label">Item / design</label>' +
+                  '<input type="text" data-line-field="item" data-idx="' + i + '" value="' + esc(ln.item) + '" placeholder="Design code" />' +
+                '</div>' +
+                '<div class="metrics-strip">' +
+                  '<input type="number" inputmode="decimal" step="0.1" class="metric-input" data-markup-idx="' + i + '" value="' + esc(m.markup) + '" aria-label="Markup" />' +
+                  '<div class="metric-val ' + (m.margin ? (m.marginPos ? 'green' : 'red') : 'grey') + '" data-margin-idx="' + i + '">' + esc(m.margin) + '</div>' +
+                  '<div class="metric-val grey" data-three-idx="' + i + '">' + esc(m.threePct) + '</div>' +
+                '</div>' +
+              '</div>';
+          }
+          html += '</div>';
+        }
+        html +=
+          '<div class="stack" style="margin-top:10px;">' +
+            '<button type="button" class="btn" id="btnAddLine">+ Add line</button>' +
+            '<button type="button" class="btn btn-primary" id="btnStartCounting">Start counting</button>' +
+          '</div>' +
+        '</div></div>';
+
+        container.innerHTML = html;
+
+        // Bind continue / clear saved
+        const btnCont = document.getElementById("btnContinueSaved");
+        if (btnCont) {
+          btnCont.addEventListener("click", function () {
+            resumeBannerDismissed = true;
+            if (typeof savedPageToResume === "number" && savedPageToResume >= 0 && savedPageToResume < state.lines.length) {
+              state.page = savedPageToResume;
+            } else if (savedPageToResume === "excel" && state.lines.length > 0) {
+              state.page = "excel";
+            } else if (state.lines.length > 0) {
+              state.page = 0;
+            }
+            render();
+            window.scrollTo(0, 0);
+          });
+        }
+        const btnClear = document.getElementById("btnClearSaved");
+        if (btnClear) {
+          btnClear.addEventListener("click", function () {
+            openModal({
+              title: "Start a fresh bill?",
+              html: '<div>This clears the saved bill and counts from this phone.</div>',
+              buttons: [
+                {
+                  label: "Yes, clear saved bill",
+                  cls: "btn-danger",
+                  onClick: function () {
+                    const next = loadNextCode();
+                    state = { page: "bill", supplier: "", billNo: "", pfx: next.pfx, nextNo: next.start, lines: [], gstChecked: {} };
+                    resumeBannerDismissed = true;
+                    billBanner = null;
+                    render();
+                  }
+                },
+                { label: "Cancel", cls: "btn-ghost" }
+              ]
+            });
+          });
+        }
+
+        // Bind uploads
+        document.getElementById("inCamBill").addEventListener("change", function (e) {
+          handleBillImages(e.target.files, e.target.files[0] && e.target.files[0].name, false);
+          e.target.value = "";
+        });
+        document.getElementById("inPhotoBill").addEventListener("change", function (e) {
+          handleBillImages(e.target.files, e.target.files[0] && e.target.files[0].name, false);
+          e.target.value = "";
+        });
+        document.getElementById("inPdfBill").addEventListener("change", function (e) {
+          handleBillImages(e.target.files, e.target.files[0] && e.target.files[0].name, true);
+          e.target.value = "";
+        });
+        document.getElementById("inExcelBill").addEventListener("change", function (e) {
+          handleExcelUpload(e.target.files[0]);
+          e.target.value = "";
+        });
+        document.getElementById("btnSample").addEventListener("click", loadSampleBill);
+
+        // Bind bill metadata fields (no full re-render so keyboard stays open)
+        document.getElementById("fSupplier").addEventListener("input", function (e) {
+          state.supplier = e.target.value;
+          saveState();
+        });
+        document.getElementById("fBillNo").addEventListener("input", function (e) {
+          state.billNo = e.target.value;
+          saveState();
+        });
+        document.getElementById("fPfx").addEventListener("input", function (e) {
+          state.pfx = e.target.value.toUpperCase();
+          saveState();
+        });
+        document.getElementById("fNextNo").addEventListener("input", function (e) {
+          const v = parseInt(e.target.value, 10);
+          state.nextNo = v > 0 ? v : 1;
+          saveState();
+        });
+
+        function refreshLineMetricsDOM(idx, skipMarkupInput) {
+          const ln = state.lines[idx];
+          const m = computeLineMetrics(ln);
+          if (!skipMarkupInput) {
+            const mkEl = container.querySelector('[data-markup-idx="' + idx + '"]');
+            if (mkEl) mkEl.value = m.markup;
+          }
+          const mgEl = container.querySelector('[data-margin-idx="' + idx + '"]');
+          if (mgEl) {
+            mgEl.textContent = m.margin;
+            mgEl.className = "metric-val " + (m.margin ? (m.marginPos ? "green" : "red") : "grey");
+          }
+          const thEl = container.querySelector('[data-three-idx="' + idx + '"]');
+          if (thEl) thEl.textContent = m.threePct;
+          const warnEl = container.querySelector('[data-warn18="' + idx + '"]');
+          if (warnEl) warnEl.classList.toggle("hidden", !isBillWarning18(ln.hsn, ln.mrp));
+          const mrpEl = container.querySelector('[data-line-field="mrp"][data-idx="' + idx + '"]');
+          if (mrpEl) mrpEl.classList.toggle("input-error", !(Number(ln.mrp) > 0));
+        }
+
+        // Bind line field edits
+        container.querySelectorAll("[data-line-field]").forEach(function (el) {
+          const idx = parseInt(el.getAttribute("data-idx"), 10);
+          const field = el.getAttribute("data-line-field");
+          const ev = field === "type" ? "change" : "input";
+          el.addEventListener(ev, function () {
+            const ln = state.lines[idx];
+            if (!ln) return;
+            if (field === "type") {
+              ln.type = el.value;
+            } else if (field === "qty") {
+              ln.qty = Math.max(0, Math.round(Number(el.value) || 0));
+              updateActiveTabState(idx);
+            } else if (field === "rate") {
+              ln.rate = Math.max(0, Number(el.value) || 0);
+            } else if (field === "mrp") {
+              ln.mrp = Math.max(0, Number(el.value) || 0);
+            } else if (field === "hsn") {
+              ln.hsn = normalizeHsn(el.value);
+              el.value = ln.hsn;
+            } else if (field === "item") {
+              ln.item = el.value;
+            }
+            refreshLineMetricsDOM(idx, false);
+            saveState();
+          });
+
+          if (field === "rate") {
+            el.addEventListener("blur", function () {
+              const ln = state.lines[idx];
+              if (ln && ln.rate > 0 && !(Number(ln.mrp) > 0)) {
+                ln.mrp = autoMrpFromRate(ln.rate);
+                const mrpEl = container.querySelector('[data-line-field="mrp"][data-idx="' + idx + '"]');
+                if (mrpEl) mrpEl.value = String(ln.mrp);
+                refreshLineMetricsDOM(idx, false);
+                saveState();
+              }
+            });
+          }
+        });
+
+        // Bind markup % editable box
+        container.querySelectorAll("[data-markup-idx]").forEach(function (el) {
+          const idx = parseInt(el.getAttribute("data-markup-idx"), 10);
+          el.addEventListener("input", function () {
+            const ln = state.lines[idx];
+            if (!ln || !(Number(ln.rate) > 0)) return;
+            const raw = el.value.trim();
+            if (raw === "") return;
+            const pct = Number(raw);
+            if (!isFinite(pct)) return;
+            ln.mrp = ceilTo10(Number(ln.rate) * (1 + pct / 100));
+            const mrpEl = container.querySelector('[data-line-field="mrp"][data-idx="' + idx + '"]');
+            if (mrpEl) mrpEl.value = String(ln.mrp || "");
+            refreshLineMetricsDOM(idx, true);
+            saveState();
+          });
+        });
+
+        // Delete line
+        container.querySelectorAll("[data-del-line]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const idx = parseInt(btn.getAttribute("data-del-line"), 10);
+            state.lines.splice(idx, 1);
+            render();
+          });
+        });
+
+        document.getElementById("btnAddLine").addEventListener("click", function () {
+          const maxLine = state.lines.reduce(function (mx, l) { return Math.max(mx, Number(l.line) || 0); }, 0);
+          state.lines.push(makeLine({ line: maxLine + 1, type: "Churidar", qty: 0, rate: 0, mrp: 0, hsn: "" }, maxLine + 1));
+          render();
+        });
+
+        document.getElementById("btnStartCounting").addEventListener("click", handleStartCounting);
+      }
+
+      // ============================================================
+      // RENDER PACKET (COUNTING) PAGE
+      // ============================================================
+      function renderColourOptions(selectedName) {
+        const list = SHOP_COLOURS.slice();
+        if (selectedName && list.indexOf(selectedName) < 0) {
+          list.unshift(selectedName);
+        }
+        let html = '<option value="">-- Colour --</option>';
+        for (let i = 0; i < list.length; i++) {
+          const nm = list[i];
+          html += '<option value="' + esc(nm) + '"' + (selectedName === nm ? ' selected' : '') + '>' + esc(nm) + '</option>';
+        }
+        return html;
+      }
+
+      function renderPacketPage(container, packetIdx) {
+        const line = state.lines[packetIdx];
+        if (!line) {
+          state.page = "bill";
+          render();
+          return;
+        }
+        const computed = computeCodes();
+        const pCodes = computed.packets[packetIdx] || [];
+        const total = packetPiecesTotal(line);
+        const billQty = Number(line.qty) || 0;
+        const diff = total - billQty;
+        const prevLine = packetIdx > 0 ? state.lines[packetIdx - 1] : null;
+        const canBalance = Boolean(prevLine && prevLine.type === line.type);
+
+        let html = '<div class="page">';
+
+        if (busyMessage) {
+          html += '<div class="banner yellow row"><span class="spinner"></span><span>' + esc(busyMessage) + '</span></div>';
+        }
+        if (packetStatusMsg) {
+          html += '<div class="banner ' + esc(packetStatusMsg.kind) + '">' + esc(packetStatusMsg.text) + '</div>';
+        }
+
+        // Packet header card
+        html +=
+          '<div class="card">' +
+            '<div class="row-between" style="margin-bottom:8px;">' +
+              '<div class="bold" style="font-size:18px;">Packet ' + esc(line.line) + ' &middot; ' + esc(line.type) + '</div>' +
+              (isHsn18(line.hsn, line.mrp) ? '<span class="badge red">18% GST</span>' : '') +
+            '</div>' +
+            '<div class="meta-grid">' +
+              '<div class="meta-box"><div class="k">Bill qty</div><div class="v">' + esc(billQty) + '</div></div>' +
+              '<div class="meta-box"><div class="k">MRP</div><div class="v">&#8377;' + esc(line.mrp) + '</div></div>' +
+              '<div class="meta-box"><div class="k">HSN</div><div class="v">' + esc(line.hsn || "-") + '</div></div>' +
+              '<div class="meta-box"><div class="k">Type</div><div class="v" style="font-size:13px;">' + esc(line.type) + '</div></div>' +
+            '</div>' +
+            (line.item ? '<div class="small muted" style="margin-top:8px;">Design: ' + esc(line.item) + '</div>' : '') +
+          '</div>';
+
+        // Balance checkbox if same type as previous packet
+        if (canBalance) {
+          html +=
+            '<label class="check-row">' +
+              '<input type="checkbox" id="chkSameAsPrev"' + (line.sameAsPrev ? ' checked' : '') + ' />' +
+              '<span class="check-row-text">Same codes as packet ' + esc(prevLine.line) + ' (balance)</span>' +
+            '</label>';
+        }
+
+        // Photo of all colours & Voice box
+        html +=
+          '<div class="card stack">' +
+            '<div class="grid-2">' +
+              '<label class="upload-tile" style="min-height:48px;font-size:13px;">One photo of all colours (camera)<input type="file" id="inAllColCam" accept="image/*" capture="environment" /></label>' +
+              '<label class="upload-tile" style="min-height:48px;font-size:13px;">All colours (gallery)<input type="file" id="inAllColGal" accept="image/*" /></label>' +
+            '</div>' +
+            '<div class="row">' +
+              '<input type="text" id="inVoice" value="' + esc(voiceInputText) + '" placeholder="Type/dictate: colour 1 5, colour 2 M 3" />' +
+              '<button type="button" class="btn btn-sm" id="btnVoiceGo">Apply</button>' +
+            '</div>' +
+          '</div>';
+
+        // Colours list
+        html += '<div class="stack">';
+        for (let ci = 0; ci < line.colours.length; ci++) {
+          const col = line.colours[ci];
+          const codeInfo = pCodes[ci] || { code: "", isOld: false, isBalance: false, total: 0 };
+          const hasTypedOld = Boolean(cleanOldCode(col.oldCode, line.type));
+          const placeholderCode = codeInfo.code ? codeInfo.code : "";
+          const showKurtiSuffixHint = line.type === "Kurti"
+            ? '<div class="small muted" data-kurti-hint="' + ci + '">' +
+                (codeInfo.code
+                  ? KURTI_SIZES.filter(function (s) { return (col.sizes[s] || 0) > 0; })
+                      .map(function (s) { return esc(codeInfo.code + s) + ' (' + esc(col.sizes[s]) + ')'; })
+                      .join(" &middot; ")
+                  : '') +
+              '</div>'
+            : '';
+
+          html +=
+            '<div class="colour-card" data-col-card="' + ci + '">' +
+              '<div class="colour-top">' +
+                '<span class="colour-idx">' + (ci + 1) + '</span>' +
+                '<input type="text" class="colour-code-input ' + (hasTypedOld ? 'code-old' : '') + '" data-oldcode="' + ci + '" value="' + esc(col.oldCode) + '" placeholder="' + esc(placeholderCode) + '" aria-label="Code" />' +
+                '<label class="icon-btn" title="Photo for colour ' + (ci + 1) + '" style="position:relative;overflow:hidden;font-size:16px;">&#128247;<input type="file" accept="image/*" capture="environment" data-col-cam="' + ci + '" style="position:absolute;inset:0;opacity:0;cursor:pointer;" /></label>' +
+                '<button type="button" class="icon-btn del" data-del-col="' + ci + '" aria-label="Delete colour">&times;</button>' +
+              '</div>';
+
+          if (line.type === "Kurti") {
+            html += '<div class="kurti-grid">';
+            for (let s = 0; s < KURTI_SIZES.length; s++) {
+              const sz = KURTI_SIZES[s];
+              const q = Math.max(0, Math.round(Number(col.sizes[sz]) || 0));
+              html +=
+                '<div class="size-cell">' +
+                  '<div class="size-label">' + esc(sz) + '</div>' +
+                  '<div class="stepper">' +
+                    '<button type="button" class="stepper-btn" data-step-minus="' + ci + '" data-size="' + esc(sz) + '" aria-label="Minus">&minus;</button>' +
+                    '<input type="number" inputmode="numeric" min="0" class="stepper-input" data-qty-input="' + ci + '" data-size="' + esc(sz) + '" value="' + esc(q || "") + '" placeholder="0" />' +
+                    '<button type="button" class="stepper-btn" data-step-plus="' + ci + '" data-size="' + esc(sz) + '" aria-label="Plus">+</button>' +
+                  '</div>' +
+                '</div>';
+            }
+            html += '</div>';
+            if (showKurtiSuffixHint) html += showKurtiSuffixHint;
+          } else {
+            const q = Math.max(0, Math.round(Number(col.qty) || 0));
+            html +=
+              '<div class="row-between">' +
+                '<span class="small muted">Pieces</span>' +
+                '<div class="stepper">' +
+                  '<button type="button" class="stepper-btn" data-step-minus="' + ci + '" data-size="" aria-label="Minus">&minus;</button>' +
+                  '<input type="number" inputmode="numeric" min="0" class="stepper-input" data-qty-input="' + ci + '" data-size="" value="' + esc(q || "") + '" placeholder="0" />' +
+                  '<button type="button" class="stepper-btn" data-step-plus="' + ci + '" data-size="" aria-label="Plus">+</button>' +
+                '</div>' +
+              '</div>';
+          }
+
+          html +=
+            '<select class="colour-name-select" data-col-name="' + ci + '" aria-label="Colour name">' +
+              renderColourOptions(col.name) +
+            '</select>' +
+          '</div>';
+        }
+        html += '</div>';
+
+        html += '<button type="button" class="btn" id="btnAddColour">+ Add colour</button>';
+
+        // Damage section
+        html +=
+          '<div class="card stack">' +
+            '<div class="row-between">' +
+              '<div>' +
+                '<div class="bold">Damaged pcs</div>' +
+                '<div class="small muted">Counted in total, skipped in Excel</div>' +
+              '</div>' +
+              '<div class="stepper">' +
+                '<button type="button" class="stepper-btn" id="btnDmgMinus" aria-label="Minus damaged">&minus;</button>' +
+                '<input type="number" inputmode="numeric" min="0" class="stepper-input" id="inDmgQty" value="' + esc(line.damageQty || "") + '" placeholder="0" />' +
+                '<button type="button" class="stepper-btn" id="btnDmgPlus" aria-label="Plus damaged">+</button>' +
+              '</div>' +
+            '</div>' +
+            '<textarea id="inDmgNote" placeholder="Damage note (optional)">' + esc(line.damageNote) + '</textarea>' +
+          '</div>';
+
+        // Total box
+        const statusCls = total === billQty ? "ok" : "bad";
+        const statusTxt = diff === 0 ? "Correct" : (diff > 0 ? diff + " extra" : Math.abs(diff) + " short");
+        html +=
+          '<div class="total-box ' + statusCls + '" id="totalBox">' +
+            '<div class="total-big" id="totalBig">' + esc(total) + ' / ' + esc(billQty) + '</div>' +
+            '<div class="total-status" id="totalStatus">' + esc(statusTxt) + '</div>' +
+          '</div>';
+
+        // Next packet button
+        html +=
+          '<button type="button" class="btn btn-primary" id="btnNextPacket">' +
+            (packetIdx + 1 < state.lines.length ? "Next packet" : "Finish & go to Excel") +
+          '</button>';
+
+        html += '</div>';
+        container.innerHTML = html;
+
+        function refreshTotalsAndCodesDOM() {
+          const fresh = computeCodes();
+          const fp = fresh.packets[packetIdx] || [];
+          for (let ci = 0; ci < line.colours.length; ci++) {
+            const codeInput = container.querySelector('[data-oldcode="' + ci + '"]');
+            if (codeInput) {
+              const typed = Boolean(cleanOldCode(line.colours[ci].oldCode, line.type));
+              codeInput.placeholder = fp[ci] && fp[ci].code ? fp[ci].code : "";
+              codeInput.classList.toggle("code-old", typed);
+            }
+            if (line.type === "Kurti") {
+              const hintEl = container.querySelector('[data-kurti-hint="' + ci + '"]');
+              if (hintEl) {
+                const cCode = fp[ci] && fp[ci].code ? fp[ci].code : "";
+                hintEl.textContent = cCode
+                  ? KURTI_SIZES.filter(function (s) { return (line.colours[ci].sizes[s] || 0) > 0; })
+                      .map(function (s) { return cCode + s + " (" + line.colours[ci].sizes[s] + ")"; })
+                      .join(" · ")
+                  : "";
+              }
+            }
+          }
+          const t = packetPiecesTotal(line);
+          const d = t - billQty;
+          const tb = document.getElementById("totalBox");
+          const big = document.getElementById("totalBig");
+          const st = document.getElementById("totalStatus");
+          if (tb) tb.className = "total-box " + (d === 0 ? "ok" : "bad");
+          if (big) big.textContent = t + " / " + billQty;
+          if (st) st.textContent = d === 0 ? "Correct" : (d > 0 ? d + " extra" : Math.abs(d) + " short");
+          updateActiveTabState(packetIdx);
+          saveState();
+        }
+
+        // Balance checkbox
+        const chkBal = document.getElementById("chkSameAsPrev");
+        if (chkBal) {
+          chkBal.addEventListener("change", function () {
+            line.sameAsPrev = chkBal.checked;
+            refreshTotalsAndCodesDOM();
+          });
+        }
+
+        // All colours photo
+        document.getElementById("inAllColCam").addEventListener("change", function (e) {
+          handleAllColoursPhoto(packetIdx, e.target.files[0]);
+          e.target.value = "";
+        });
+        document.getElementById("inAllColGal").addEventListener("change", function (e) {
+          handleAllColoursPhoto(packetIdx, e.target.files[0]);
+          e.target.value = "";
+        });
+
+        // Voice command
+        const inVoice = document.getElementById("inVoice");
+        inVoice.addEventListener("input", function () { voiceInputText = inVoice.value; });
+        inVoice.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleVoiceCommand(packetIdx);
+          }
+        });
+        document.getElementById("btnVoiceGo").addEventListener("click", function () {
+          handleVoiceCommand(packetIdx);
+        });
+
+        // Old code inputs
+        container.querySelectorAll("[data-oldcode]").forEach(function (el) {
+          const ci = parseInt(el.getAttribute("data-oldcode"), 10);
+          el.addEventListener("input", function () {
+            line.colours[ci].oldCode = el.value.toUpperCase();
+            refreshTotalsAndCodesDOM();
+          });
+          el.addEventListener("blur", function () {
+            const cleaned = cleanOldCode(el.value, line.type);
+            line.colours[ci].oldCode = cleaned;
+            el.value = cleaned;
+            refreshTotalsAndCodesDOM();
+          });
+        });
+
+        // Colour name selects
+        container.querySelectorAll("[data-col-name]").forEach(function (el) {
+          const ci = parseInt(el.getAttribute("data-col-name"), 10);
+          el.addEventListener("change", function () {
+            line.colours[ci].name = el.value;
+            saveState();
+          });
+        });
+
+        // Single colour camera buttons
+        container.querySelectorAll("[data-col-cam]").forEach(function (el) {
+          const ci = parseInt(el.getAttribute("data-col-cam"), 10);
+          el.addEventListener("change", function (e) {
+            handleSingleColourPhoto(packetIdx, ci, e.target.files[0]);
+            e.target.value = "";
+          });
+        });
+
+        // Delete colour
+        container.querySelectorAll("[data-del-col]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const ci = parseInt(btn.getAttribute("data-del-col"), 10);
+            line.colours.splice(ci, 1);
+            if (line.colours.length === 0) line.colours.push(makeColour(line.type));
+            render();
+          });
+        });
+
+        // Quantity inputs & steppers
+        function getQtyVal(ci, sz) {
+          return sz ? (Number(line.colours[ci].sizes[sz]) || 0) : (Number(line.colours[ci].qty) || 0);
+        }
+        function setQtyVal(ci, sz, val) {
+          const v = Math.max(0, Math.round(Number(val) || 0));
+          if (sz) line.colours[ci].sizes[sz] = v;
+          else line.colours[ci].qty = v;
+          const inp = container.querySelector('[data-qty-input="' + ci + '"][data-size="' + sz + '"]');
+          if (inp) inp.value = v > 0 ? String(v) : "";
+          refreshTotalsAndCodesDOM();
+        }
+
+        container.querySelectorAll("[data-qty-input]").forEach(function (el) {
+          const ci = parseInt(el.getAttribute("data-qty-input"), 10);
+          const sz = el.getAttribute("data-size") || "";
+          el.addEventListener("input", function () {
+            const v = Math.max(0, Math.round(Number(el.value) || 0));
+            if (sz) line.colours[ci].sizes[sz] = v;
+            else line.colours[ci].qty = v;
+            refreshTotalsAndCodesDOM();
+          });
+        });
+
+        container.querySelectorAll("[data-step-plus]").forEach(function (btn) {
+          const ci = parseInt(btn.getAttribute("data-step-plus"), 10);
+          const sz = btn.getAttribute("data-size") || "";
+          bindStepperButton(btn, function () {
+            setQtyVal(ci, sz, getQtyVal(ci, sz) + 1);
+          });
+        });
+
+        container.querySelectorAll("[data-step-minus]").forEach(function (btn) {
+          const ci = parseInt(btn.getAttribute("data-step-minus"), 10);
+          const sz = btn.getAttribute("data-size") || "";
+          bindStepperButton(btn, function () {
+            setQtyVal(ci, sz, Math.max(0, getQtyVal(ci, sz) - 1));
+          });
+        });
+
+        // Add colour
+        document.getElementById("btnAddColour").addEventListener("click", function () {
+          line.colours.push(makeColour(line.type));
+          render();
+        });
+
+        // Damage steppers
+        function setDmgVal(v) {
+          line.damageQty = Math.max(0, Math.round(Number(v) || 0));
+          const el = document.getElementById("inDmgQty");
+          if (el) el.value = line.damageQty > 0 ? String(line.damageQty) : "";
+          refreshTotalsAndCodesDOM();
+        }
+        bindStepperButton(document.getElementById("btnDmgPlus"), function () {
+          setDmgVal((Number(line.damageQty) || 0) + 1);
+        });
+        bindStepperButton(document.getElementById("btnDmgMinus"), function () {
+          setDmgVal(Math.max(0, (Number(line.damageQty) || 0) - 1));
+        });
+        document.getElementById("inDmgQty").addEventListener("input", function (e) {
+          line.damageQty = Math.max(0, Math.round(Number(e.target.value) || 0));
+          refreshTotalsAndCodesDOM();
+        });
+        document.getElementById("inDmgNote").addEventListener("input", function (e) {
+          line.damageNote = e.target.value;
+          saveState();
+        });
+
+        // Next packet
+        document.getElementById("btnNextPacket").addEventListener("click", function () {
+          goNextPacket(packetIdx);
+        });
+      }
+
+      // ============================================================
+      // RENDER EXCEL (FINAL) PAGE
+      // ============================================================
+      function renderExcelPage(container) {
+        const data = buildExportData();
+        const allMatch = data.mismatchedPackets.length === 0 && data.totalCountedQty === data.totalBillQty;
+
+        let html = '<div class="page">';
+
+        // Checklist card
+        html += '<div class="card stack"><h2 class="card-title" style="margin:0;">Final checks</h2>';
+
+        // 1. All packets match
+        if (allMatch) {
+          html += '<div class="chk-item ok"><span class="chk-dot">&#10003;</span><div>All packets match the bill (' + esc(data.totalCountedQty) + ' / ' + esc(data.totalBillQty) + ' pcs).</div></div>';
+        } else {
+          const desc = data.mismatchedPackets.map(function (m) {
+            return "Line " + m.line + " (" + m.counted + "/" + m.billQty + ")";
+          }).join(", ");
+          html += '<div class="chk-item bad"><span class="chk-dot">&times;</span><div>Quantity mismatch: ' + esc(desc || (data.totalCountedQty + "/" + data.totalBillQty)) + '</div></div>';
+        }
+
+        // 2. Duplicate codes
+        if (data.duplicates.length === 0) {
+          html += '<div class="chk-item ok"><span class="chk-dot">&#10003;</span><div>No duplicate codes found.</div></div>';
+        } else {
+          const dupMsg = data.duplicates.map(function (d) {
+            return esc(d.code) + " (lines " + esc(d.lines.join(", ")) + (d.isBalanceShare ? " - balance" : "") + ")";
+          }).join("<br/>");
+          html += '<div class="chk-item bad"><span class="chk-dot">!</span><div><strong>Same code used more than once:</strong><br/>' + dupMsg + '</div></div>';
+        }
+
+        // 3. Damaged items
+        if (data.damagedItems.length === 0) {
+          html += '<div class="chk-item ok"><span class="chk-dot">&#10003;</span><div>No damaged pieces recorded.</div></div>';
+        } else {
+          const dmgHtml = data.damagedItems.map(function (d) {
+            return "Line " + esc(d.line) + ": " + esc(d.qty) + " pcs" + (d.note ? " — " + esc(d.note) : "");
+          }).join("<br/>");
+          html += '<div class="chk-item warn"><span class="chk-dot">!</span><div><strong>Damaged items (not exported):</strong><br/>' + dmgHtml + '</div></div>';
+        }
+
+        // 4. Old codes reused
+        if (data.oldCodesUsed.length === 0) {
+          html += '<div class="chk-item ok"><span class="chk-dot">&#10003;</span><div>No old codes reused.</div></div>';
+        } else {
+          const oldHtml = data.oldCodesUsed.map(function (o) {
+            return esc(o.code) + " (line " + esc(o.line) + ")";
+          }).join(", ");
+          html += '<div class="chk-item warn"><span class="chk-dot">&#8635;</span><div><strong>Old codes reused:</strong> ' + oldHtml + '</div></div>';
+        }
+
+        html += '</div>';
+
+        // 18% GST CHECKLIST
+        html += '<div class="card stack"><h2 class="card-title" style="margin:0;">18% GST checklist</h2>';
+        if (data.gst18Lines.length === 0) {
+          html += '<div class="banner green">All items are 5% GST</div>';
+        } else {
+          const pendingCount = data.gst18Lines.filter(function (g) { return !state.gstChecked[g.id]; }).length;
+          if (pendingCount > 0) {
+            html +=
+              '<div class="banner yellow">' +
+                '<strong>PENDING: set 18% GST in the ER4U bill for these items, then tick each one</strong><br/>' +
+                '<span class="small">' + esc(pendingCount) + ' of ' + esc(data.gst18Lines.length) + ' pending</span>' +
+              '</div>';
+          } else {
+            html += '<div class="banner green bold">Task complete - Good job!</div>';
+          }
+
+          for (let i = 0; i < data.gst18Lines.length; i++) {
+            const g = data.gst18Lines[i];
+            const checked = Boolean(state.gstChecked[g.id]);
+            html +=
+              '<label class="check-row" style="border-color:' + (checked ? 'var(--green)' : 'rgba(245,197,66,0.5)') + ';">' +
+                '<input type="checkbox" data-gst-chk="' + esc(g.id) + '"' + (checked ? ' checked' : '') + ' />' +
+                '<span class="check-row-text">' +
+                  '<strong>Line ' + esc(g.line) + '</strong> &middot; MRP &#8377;' + esc(g.mrp) + ' &middot; HSN ' + esc(g.hsn) +
+                  '<br/><span class="small muted">Codes: ' + esc(g.codes.length ? g.codes.join(", ") : "none counted yet") + '</span>' +
+                '</span>' +
+              '</label>';
+          }
+        }
+        html +=
+          '<div class="grid-2">' +
+            '<button type="button" class="btn" id="btnShareGstList" style="font-size:13px;">Send 18% GST list to staff</button>' +
+            '<button type="button" class="btn" id="btnShareGstStatus" style="font-size:13px;">Send 18% GST status</button>' +
+          '</div>' +
+        '</div>';
+
+        // Actions
+        html +=
+          '<div class="card stack">' +
+            '<div class="bold">' + esc(buildUploadFilename()) + '</div>' +
+            '<div class="small muted">' + esc(data.rows.length) + ' row(s) &middot; Next bill code: <span class="yellow-txt bold">' + esc(data.codes.pfx + data.codes.nextNum) + '</span></div>' +
+            '<button type="button" class="btn btn-primary" id="btnDownloadXl">Download Excel</button>' +
+            '<div class="grid-2">' +
+              '<button type="button" class="btn" id="btnShareXl">Share</button>' +
+              '<button type="button" class="btn" id="btnCopyTsv">Copy</button>' +
+            '</div>' +
+            '<button type="button" class="btn btn-ghost" id="btnBackCount">Back to counting</button>' +
+            '<div class="banner yellow small">Upload this Excel to Chittappan\'s software. The last column COMPANY BARCODE is extra: delete it before uploading.</div>' +
+          '</div>';
+
+        // Preview table
+        html +=
+          '<div class="card">' +
+            '<h2 class="card-title">Preview (' + data.rows.length + ' rows)</h2>' +
+            '<div class="table-wrap">' +
+              '<table class="xl-table">' +
+                '<thead><tr>' + XL_HEADERS.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join("") + '</tr></thead>' +
+                '<tbody>' +
+                  (data.rows.length
+                    ? data.rows.map(function (r) {
+                        return '<tr>' +
+                          '<td>' + esc(r.REMARKS) + '</td>' +
+                          '<td><strong>' + esc(r.CODE) + '</strong></td>' +
+                          '<td>' + esc(r.QTY) + '</td>' +
+                          '<td>' + esc(r.Price) + '</td>' +
+                          '<td>' + esc(r.PurchRate) + '</td>' +
+                          '<td>' + esc(r.RATE) + '</td>' +
+                          '<td>' + esc(r.HSN) + '</td>' +
+                          '<td>' + esc(r.WEBSIZE) + '</td>' +
+                          '<td>' + esc(r.COMPANY_BARCODE) + '</td>' +
+                        '</tr>';
+                      }).join("")
+                    : '<tr><td colspan="9" class="muted">No counted pieces yet.</td></tr>') +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+          '</div>';
+
+        html += '</div>';
+        container.innerHTML = html;
+
+        container.querySelectorAll("[data-gst-chk]").forEach(function (chk) {
+          chk.addEventListener("change", function () {
+            const id = chk.getAttribute("data-gst-chk");
+            state.gstChecked[id] = chk.checked;
+            render();
+          });
+        });
+
+        document.getElementById("btnShareGstList").addEventListener("click", function () {
+          shareOrCopyText(buildGstText(data, false), "18% GST list copied");
+        });
+        document.getElementById("btnShareGstStatus").addEventListener("click", function () {
+          shareOrCopyText(buildGstText(data, true), "18% GST status copied");
+        });
+        document.getElementById("btnBackCount").addEventListener("click", function () {
+          state.page = state.lines.length ? state.lines.length - 1 : "bill";
+          render();
+          window.scrollTo(0, 0);
+        });
+        document.getElementById("btnCopyTsv").addEventListener("click", function () {
+          const lines = [XL_HEADERS.join("\t")];
+          for (let i = 0; i < data.rows.length; i++) {
+            const r = data.rows[i];
+            lines.push([r.REMARKS, r.CODE, r.QTY, r.Price, r.PurchRate, r.RATE, r.HSN, r.WEBSIZE, r.COMPANY_BARCODE].join("\t"));
+          }
+          copyTextFallback(lines.join("\n")).then(function () {
+            showToast("Copied Excel rows to clipboard", "green");
+          });
+        });
+        document.getElementById("btnShareXl").addEventListener("click", function () {
+          runExportWithChecks("share");
+        });
+        document.getElementById("btnDownloadXl").addEventListener("click", function () {
+          runExportWithChecks("download");
+        });
+      }
+
+      // ============================================================
+      // MAIN RENDER
+      // ============================================================
+      function render() {
+        for (let i = 0; i < state.lines.length; i++) {
+          ensureLineShape(state.lines[i], i);
+        }
+        if (typeof state.page === "number" && (state.page < 0 || state.page >= state.lines.length)) {
+          state.page = state.lines.length > 0 ? 0 : "bill";
+        }
+
+        renderTabbar();
+        const app = document.getElementById("app");
+        if (state.page === "bill") renderBillPage(app);
+        else if (state.page === "excel") renderExcelPage(app);
+        else renderPacketPage(app, state.page);
+
+        saveState();
+      }
+
+      // ============================================================
+      // BOOT
+      // ============================================================
+      document.getElementById("btnHelp").addEventListener("click", showHelpModal);
+
+      const saved = loadSavedState();
+      if (saved && (saved.lines.length > 0 || saved.supplier || saved.billNo)) {
+        const nextDefaults = loadNextCode();
+        state = {
+          page: "bill", // show Bill page first with "Continue the saved bill"
+          supplier: String(saved.supplier || ""),
+          billNo: String(saved.billNo || ""),
+          pfx: String(saved.pfx || nextDefaults.pfx).toUpperCase(),
+          nextNo: parseInt(saved.nextNo, 10) || nextDefaults.start,
+          lines: saved.lines || [],
+          gstChecked: saved.gstChecked && typeof saved.gstChecked === "object" ? saved.gstChecked : {}
+        };
+        hasInitialSave = true;
+        savedPageToResume = saved.page;
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
