@@ -578,38 +578,41 @@
       color: #f2f2f2;
     }
     .kurti-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      display: flex;
+      flex-direction: column;
       gap: 6px;
     }
     .size-cell {
       background: #121212;
       border: 1px solid #262626;
       border-radius: 9px;
-      padding: 6px;
+      padding: 6px 8px 6px 12px;
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
     .size-label {
-      font-size: 12px;
+      font-size: 15px;
       font-weight: 700;
-      color: var(--muted);
-      text-align: center;
+      color: var(--text);
+      text-align: left;
+      min-width: 44px;
     }
     .size-cell .stepper {
-      justify-content: space-between;
-      gap: 3px;
+      justify-content: flex-end;
+      gap: 4px;
     }
     .size-cell .stepper-btn {
       min-width: 44px;
       min-height: 44px;
     }
     .size-cell .stepper-input {
-      flex: 1;
-      min-width: 36px;
-      width: auto;
-      font-size: 16px;
+      width: 64px;
+      min-width: 52px;
+      flex: 0 0 auto;
+      font-size: 17px;
     }
 
     /* Packet meta */
@@ -883,6 +886,92 @@
         "Rust",
         "Sea Green"
       ];
+      const VENDORS = [
+        { code: 1, name: "Kavitha", short: "KV" },
+        { code: 2, name: "ONLY LOVELY COLLECTION", short: "LVC" },
+        { code: 3, name: "PARIMAL TEXTILES", short: "PML" },
+        { code: 4, name: "ROOPS", short: "RSK" },
+        { code: 5, name: "ROOPS FASHION", short: "RFK" },
+        { code: 6, name: "RAJADHANI FABRICS", short: "RJ" },
+        { code: 7, name: "Pranav Silk Creation", short: "PRV" },
+        { code: 8, name: "N STYLE KURTHIS", short: "NSTYLE" },
+        { code: 9, name: "MN FASHIONS", short: "MN" },
+        { code: 10, name: "MN FABRICS", short: "MNF" },
+        { code: 11, name: "SPX ENTERPRISES", short: "SP" },
+        { code: 12, name: "GANPATI CREATION", short: "GC" },
+        { code: 13, name: "AAYAN CREATION", short: "AC" },
+        { code: 14, name: "Ambey Selections", short: "ASPL" },
+        { code: 15, name: "NOVELTY TEXTILES", short: "NE" },
+        { code: 16, name: "GARIMA", short: "GR" },
+        { code: 17, name: "ASHIMA FASHION", short: "AF" },
+        { code: 18, name: "SUPRIYA FASHIONS PVT LTD", short: "SF" },
+        { code: 19, name: "YES MAM D S CREATION", short: "YM" },
+        { code: 20, name: "D LOVELY COLLECTIONS LLP", short: "DLVC" }
+      ];
+
+      function normalizeVendorText(s) {
+        return String(s || "")
+          .toUpperCase()
+          .replace(/&/g, " ")
+          .replace(/[^A-Z0-9]+/g, " ")
+          .replace(/\bPRIVATE\b/g, "PVT")
+          .replace(/\bLIMITED\b/g, "LTD")
+          .replace(/\bKURTIS\b/g, "KURTHIS")
+          .replace(/\bCOLLECTIONS\b/g, "COLLECTION")
+          .replace(/\bFASHIONS\b/g, "FASHION")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function getVendorByCode(code) {
+        const n = parseInt(code, 10);
+        if (!n) return null;
+        for (let i = 0; i < VENDORS.length; i++) {
+          if (VENDORS[i].code === n) return VENDORS[i];
+        }
+        return null;
+      }
+
+      function findVendorBySupplier(supplierText) {
+        const norm = normalizeVendorText(supplierText);
+        if (!norm) return null;
+        // 1. Exact name or short code match
+        for (let i = 0; i < VENDORS.length; i++) {
+          const v = VENDORS[i];
+          if (norm === normalizeVendorText(v.name) || norm === normalizeVendorText(v.short)) {
+            return v;
+          }
+        }
+        // 2. Longest vendor name contained as whole words in supplier text
+        const sorted = VENDORS.slice().sort(function (a, b) {
+          return normalizeVendorText(b.name).length - normalizeVendorText(a.name).length;
+        });
+        const padded = " " + norm + " ";
+        for (let i = 0; i < sorted.length; i++) {
+          const v = sorted[i];
+          const vn = normalizeVendorText(v.name);
+          if (vn && padded.indexOf(" " + vn + " ") >= 0) {
+            return v;
+          }
+        }
+        // 3. Fallback: vendor name without trailing legal suffix (PVT LTD / LLP)
+        for (let i = 0; i < sorted.length; i++) {
+          const v = sorted[i];
+          const core = normalizeVendorText(v.name).replace(/\b(PVT LTD|LLP)\b/g, "").replace(/\s+/g, " ").trim();
+          if (core && core.length >= 4 && padded.indexOf(" " + core + " ") >= 0) {
+            return v;
+          }
+        }
+        return null;
+      }
+
+      function getActiveVendor() {
+        return getVendorByCode(state.vendorCode) || findVendorBySupplier(state.supplier);
+      }
+
+      function formatVendorBadge(v) {
+        return v ? ("Vendor " + v.code + " · " + v.short) : "";
+      }
 
       if (typeof pdfjsLib !== "undefined" && pdfjsLib.GlobalWorkerOptions) {
         pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -907,6 +996,7 @@
         return {
           page: "bill", // "bill" | number (line index) | "excel"
           supplier: "",
+          vendorCode: 0,
           billNo: "",
           pfx: savedNext.pfx,
           nextNo: savedNext.start,
@@ -1640,6 +1730,8 @@
           }
           const savedNext = loadNextCode();
           state.supplier = String(parsed.supplier || "").trim();
+          const matchedVendor = findVendorBySupplier(state.supplier);
+          state.vendorCode = matchedVendor ? matchedVendor.code : 0;
           let bNo = String(parsed.bill_no || "").trim();
           if (!bNo && isPdf && sourceName) {
             const m = String(sourceName).match(/\d{3,}/);
@@ -1817,8 +1909,9 @@
       // ============================================================
       function loadSampleBill() {
         const savedNext = loadNextCode();
-        state.supplier = "KERALA SILKS & TEXTILES";
-        state.billNo = "KST-2026-418";
+        state.supplier = "ONLY LOVELY COLLECTION";
+        state.vendorCode = 2;
+        state.billNo = "LVC-2026-418";
         state.pfx = savedNext.pfx;
         state.nextNo = savedNext.start;
         state.gstChecked = {};
@@ -2291,9 +2384,10 @@
       }
 
       function buildGstText(data, includeStatus) {
+        const activeV = getActiveVendor();
         const header =
           "Elite Joanns — 18% GST items\n" +
-          (state.supplier ? "Supplier: " + state.supplier + "\n" : "") +
+          (state.supplier ? "Supplier: " + state.supplier + (activeV ? " (Vendor " + activeV.code + " · " + activeV.short + ")" : "") + "\n" : "") +
           (state.billNo ? "Bill No: " + state.billNo + "\n" : "");
         if (!data.gst18Lines.length) {
           return header + "All items are 5% GST.";
@@ -2452,13 +2546,25 @@
           '</div>';
 
         // Bill info section
+        const activeVendor = getActiveVendor();
+        const vendorOpts = '<option value="">-- Select vendor --</option>' + VENDORS.map(function (v) {
+          const sel = activeVendor && activeVendor.code === v.code ? " selected" : "";
+          return '<option value="' + esc(v.code) + '"' + sel + '>' + esc(v.code + " — " + v.name + " (" + v.short + ")") + '</option>';
+        }).join("");
         html +=
           '<div class="card">' +
             '<h2 class="card-title">Bill details</h2>' +
             '<div class="stack">' +
               '<div>' +
-                '<label class="field-label" for="fSupplier">Supplier</label>' +
+                '<div class="row-between" style="margin-bottom:4px;">' +
+                  '<label class="field-label" for="fSupplier" style="margin:0;">Supplier</label>' +
+                  '<span id="vendorBadge" class="badge yellow ' + (activeVendor ? '' : 'hidden') + '">' + esc(formatVendorBadge(activeVendor)) + '</span>' +
+                '</div>' +
                 '<input type="text" id="fSupplier" value="' + esc(state.supplier) + '" placeholder="Supplier name" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label" for="fVendor">Vendor code</label>' +
+                '<select id="fVendor">' + vendorOpts + '</select>' +
               '</div>' +
               '<div>' +
                 '<label class="field-label" for="fBillNo">Bill no.</label>' +
@@ -2575,7 +2681,7 @@
                   cls: "btn-danger",
                   onClick: function () {
                     const next = loadNextCode();
-                    state = { page: "bill", supplier: "", billNo: "", pfx: next.pfx, nextNo: next.start, lines: [], gstChecked: {} };
+                    state = { page: "bill", supplier: "", vendorCode: 0, billNo: "", pfx: next.pfx, nextNo: next.start, lines: [], gstChecked: {} };
                     resumeBannerDismissed = true;
                     billBanner = null;
                     render();
@@ -2607,8 +2713,32 @@
         document.getElementById("btnSample").addEventListener("click", loadSampleBill);
 
         // Bind bill metadata fields (no full re-render so keyboard stays open)
+        function refreshVendorDOM() {
+          const v = getActiveVendor();
+          const badge = document.getElementById("vendorBadge");
+          const sel = document.getElementById("fVendor");
+          if (badge) {
+            badge.textContent = formatVendorBadge(v);
+            badge.classList.toggle("hidden", !v);
+          }
+          if (sel) sel.value = v ? String(v.code) : "";
+        }
         document.getElementById("fSupplier").addEventListener("input", function (e) {
           state.supplier = e.target.value;
+          const mv = findVendorBySupplier(state.supplier);
+          state.vendorCode = mv ? mv.code : 0;
+          refreshVendorDOM();
+          saveState();
+        });
+        document.getElementById("fVendor").addEventListener("change", function (e) {
+          const v = getVendorByCode(e.target.value);
+          state.vendorCode = v ? v.code : 0;
+          if (v) {
+            state.supplier = v.name;
+            const supEl = document.getElementById("fSupplier");
+            if (supEl) supEl.value = v.name;
+          }
+          refreshVendorDOM();
           saveState();
         });
         document.getElementById("fBillNo").addEventListener("input", function (e) {
@@ -3287,6 +3417,10 @@
         state = {
           page: "bill", // show Bill page first with "Continue the saved bill"
           supplier: String(saved.supplier || ""),
+          vendorCode: parseInt(saved.vendorCode, 10) || (function () {
+            const mv = findVendorBySupplier(saved.supplier);
+            return mv ? mv.code : 0;
+          })(),
           billNo: String(saved.billNo || ""),
           pfx: String(saved.pfx || nextDefaults.pfx).toUpperCase(),
           nextNo: parseInt(saved.nextNo, 10) || nextDefaults.start,
